@@ -8,9 +8,13 @@ import {
   Bug,
   CheckCircle2,
   Code2,
+  Cpu,
+  Crosshair,
   Flame,
+  Gamepad2,
   Lock,
   Palette,
+  PlaneTakeoff,
   Play,
   Sliders,
   Sparkles,
@@ -22,6 +26,11 @@ import CustomDrillModal from '../components/CustomDrillModal';
 import CursorTrackingBot from '../components/CursorTrackingBot';
 import TiltCard3D from '../components/TiltCard3D';
 import { useAuth } from '../context/AuthContext';
+import {
+  FLEXBOX_JET_DOCK_LEVELS,
+  GRID_ROVER_LEVELS,
+  SELECTOR_SNIPER_LEVELS,
+} from '../data/arcadeGamesData';
 import { ALL_ARENA_CHALLENGES, ALL_TRACK_LESSONS, TRACKS } from '../data/tracks';
 import soundEngine from '../utils/soundEngine';
 
@@ -61,7 +70,12 @@ const ARENA_HUB_CATEGORIES = [
   },
 ];
 
-export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge }) {
+export default function Home({
+  onOpenTrack,
+  onSelectLesson,
+  onLaunchChallenge,
+  onGoArcade,
+}) {
   const { user, userProfile } = useAuth();
   const [notifyJs, setNotifyJs] = useState(false);
   const [activeHubCategory, setActiveHubCategory] = useState(null);
@@ -348,6 +362,97 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
             );
           })}
         </div>
+      </section>
+
+      {/* Section 1.5: CSS Arcade Games & Interactive Visualizers */}
+      <section className="space-y-4">
+        <TiltCard3D spotlightColor="rgba(255, 107, 43, 0.14)">
+          <div className="rounded-2xl bg-gradient-to-br from-[#262D37] via-[#262D37] to-[#1E232A] border border-[#343D4B] hover:border-[#FF6B2B]/65 p-6 shadow-arcade transition-colors">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2.5 max-w-xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FF6B2B]/15 border border-[#FF6B2B]/40 text-[#FF6B2B] text-[10px] font-mono font-bold">
+                    <Gamepad2 className="w-3.5 h-3.5" />
+                    30 INTERACTIVE LEVELS
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#14B8A6]/15 border border-[#14B8A6]/40 text-[#14B8A6] text-[10px] font-mono font-bold">
+                    <Sliders className="w-3.5 h-3.5" />
+                    3 LIVE CSS VISUALIZERS
+                  </span>
+                </div>
+
+                <h2 className="text-xl font-extrabold text-white">
+                  CSS Arcade Games &amp; Visualizers
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Practice Flexbox alignment, CSS Grid coordinates, and surgical CSS Selectors by playing live sandbox mini-games—or experiment freely with interactive visualizers.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onGoArcade?.('games', 'flexbox');
+                  }}
+                  className="rounded-xl bg-[#1E232A] hover:bg-[#191e24] border border-[#343D4B] hover:border-[#FF6B2B] p-3 text-left transition-colors group"
+                >
+                  <PlaneTakeoff className="w-4 h-4 text-[#FF6B2B] mb-1.5" />
+                  <div className="text-xs font-bold text-white">Flexbox Jet-Dock</div>
+                  <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                    {FLEXBOX_JET_DOCK_LEVELS.filter((l) => completedSet.has(l.id)).length}/10 levels
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onGoArcade?.('games', 'grid');
+                  }}
+                  className="rounded-xl bg-[#1E232A] hover:bg-[#191e24] border border-[#343D4B] hover:border-[#14B8A6] p-3 text-left transition-colors group"
+                >
+                  <Cpu className="w-4 h-4 text-[#14B8A6] mb-1.5" />
+                  <div className="text-xs font-bold text-white">Grid Rover</div>
+                  <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                    {GRID_ROVER_LEVELS.filter((l) => completedSet.has(l.id)).length}/10 levels
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onGoArcade?.('games', 'sniper');
+                  }}
+                  className="rounded-xl bg-[#1E232A] hover:bg-[#191e24] border border-[#343D4B] hover:border-amber-400 p-3 text-left transition-colors group"
+                >
+                  <Crosshair className="w-4 h-4 text-amber-300 mb-1.5" />
+                  <div className="text-xs font-bold text-white">Selector Sniper</div>
+                  <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                    {SELECTOR_SNIPER_LEVELS.filter((l) => completedSet.has(l.id)).length}/10 levels
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onGoArcade?.('visualizers', null);
+                  }}
+                  className="rounded-xl bg-[#14B8A6]/12 hover:bg-[#14B8A6]/20 border border-[#14B8A6]/50 hover:border-[#14B8A6] p-3 text-left transition-colors group"
+                >
+                  <Sliders className="w-4 h-4 text-[#14B8A6] mb-1.5" />
+                  <div className="text-xs font-bold text-white">CSS Visualizers</div>
+                  <div className="text-[10px] font-mono text-[#14B8A6] mt-0.5">
+                    Flex · Grid · Box
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </TiltCard3D>
       </section>
 
       {/* Section 2: Direct "Practice Arena" Hub */}

@@ -8,12 +8,19 @@ import TrackExplorer from './pages/TrackExplorer';
 import LessonView from './pages/LessonView';
 import ProfileDashboard from './pages/ProfileDashboard';
 import LandingAuth from './pages/LandingAuth';
+import ArcadeGames from './pages/ArcadeGames';
 import { useAuth } from './context/AuthContext';
 import { ALL_ARENA_CHALLENGES, getLessonById } from './data/tracks';
 
 function parseRouteFromPath(pathname) {
   if (pathname === '/track/html5') return { view: 'track', trackId: 'html5' };
   if (pathname === '/track/css3') return { view: 'track', trackId: 'css3' };
+  if (pathname === '/arcade/visualizers') {
+    return { view: 'arcade', section: 'visualizers', game: 'flexbox' };
+  }
+  if (pathname === '/arcade') {
+    return { view: 'arcade', section: 'games', game: 'flexbox' };
+  }
   if (pathname === '/profile') return { view: 'profile' };
   if (pathname.startsWith('/lesson/')) {
     const lessonId = pathname.replace('/lesson/', '');
@@ -81,6 +88,13 @@ export default function App() {
           setReturnLesson(null);
           navigate({ view: 'home' }, '/');
         }}
+        onGoArcade={(section = 'games', game = 'flexbox') => {
+          setReturnLesson(null);
+          navigate(
+            { view: 'arcade', section, game },
+            section === 'visualizers' ? '/arcade/visualizers' : '/arcade'
+          );
+        }}
         onGoProfile={() => {
           setReturnLesson(null);
           navigate({ view: 'profile' }, '/profile');
@@ -102,6 +116,12 @@ export default function App() {
               }
               onSelectLesson={(lesson) =>
                 navigate({ view: 'lesson', lesson }, `/lesson/${lesson.id}`)
+              }
+              onGoArcade={(section = 'games', game = 'flexbox') =>
+                navigate(
+                  { view: 'arcade', section, game: game || 'flexbox' },
+                  section === 'visualizers' ? '/arcade/visualizers' : '/arcade'
+                )
               }
               onLaunchChallenge={(challenge) => {
                 setReturnLesson(null);
@@ -188,6 +208,22 @@ export default function App() {
                   navigate({ view: 'home' }, '/');
                 }
               }}
+            />
+          </motion.div>
+        )}
+
+        {route.view === 'arcade' && (
+          <motion.div
+            key={`view-arcade-${route.section}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            <ArcadeGames
+              initialSection={route.section || 'games'}
+              initialGame={route.game || 'flexbox'}
+              onBackHome={() => navigate({ view: 'home' }, '/')}
             />
           </motion.div>
         )}
