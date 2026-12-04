@@ -157,18 +157,18 @@ export default function FlexboxJetDockGame({ completedIds = [], onLevelComplete 
   const [cssCode, setCssCode] = useState(level.starterCss);
   const [showHint, setShowHint] = useState(false);
   const [dockStatus, setDockStatus] = useState({ dockedCount: 0, totalCount: level.pads.length, allDocked: false });
-  const [claimedLevelId, setClaimedLevelId] = useState(null);
+  const [claimedIds, setClaimedIds] = useState(() => new Set());
   const [savingXp, setSavingXp] = useState(false);
   const [xpBanner, setXpBanner] = useState(null);
   const iframeRef = useRef(null);
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
   const isCompleted = completedSet.has(level.id);
+  const isClaimed = isCompleted || claimedIds.has(level.id);
 
   useEffect(() => {
     setCssCode(level.starterCss);
     setShowHint(false);
-    setClaimedLevelId(null);
     setXpBanner(null);
   }, [level]);
 
@@ -235,17 +235,18 @@ export default function FlexboxJetDockGame({ completedIds = [], onLevelComplete 
   });
 
   const handleVerifyAndClaim = async () => {
-    if (!dockStatus.allDocked || savingXp) {
+    if (isClaimed || savingXp) return;
+    if (!dockStatus.allDocked) {
       soundEngine.playError();
       return;
     }
 
+    setSavingXp(true);
     soundEngine.playSuccess();
     confetti({ particleCount: 55, spread: 62, origin: { y: 0.68 } });
-    setClaimedLevelId(level.id);
+    setClaimedIds((prev) => new Set(prev).add(level.id));
 
     if (onLevelComplete) {
-      setSavingXp(true);
       try {
         const res = await onLevelComplete({
           id: level.id,
@@ -254,12 +255,16 @@ export default function FlexboxJetDockGame({ completedIds = [], onLevelComplete 
           mode: 'arcade-flex',
           xpReward: level.xpReward,
         });
-        if (res?.earnedXp) {
+        if (res?.alreadyClaimed) {
+          setXpBanner('Already claimed (+0 XP Replay)');
+        } else if (res?.earnedXp > 0) {
           setXpBanner(`+${res.earnedXp} XP Earned!`);
         }
       } finally {
         setSavingXp(false);
       }
+    } else {
+      setSavingXp(false);
     }
   };
 
@@ -401,21 +406,23 @@ export default function FlexboxJetDockGame({ completedIds = [], onLevelComplete 
               <button
                 type="button"
                 onClick={handleVerifyAndClaim}
-                disabled={!dockStatus.allDocked || savingXp}
+                disabled={!dockStatus.allDocked || savingXp || isClaimed}
                 className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all ${
-                  dockStatus.allDocked
+                  isClaimed
+                    ? 'bg-[#14B8A6]/20 border border-[#14B8A6]/50 text-[#14B8A6] cursor-not-allowed pointer-events-none'
+                    : dockStatus.allDocked && !savingXp
                     ? 'bg-[#14B8A6] hover:bg-[#0d9488] text-[#0f172a] shadow-[0_0_22px_rgba(20,184,166,0.35)]'
-                    : 'bg-[#1E232A] border border-[#343D4B] text-slate-500 cursor-not-allowed'
+                    : 'bg-[#1E232A] border border-[#343D4B] text-slate-500 cursor-not-allowed pointer-events-none'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  {claimedLevelId === level.id
-                    ? 'Docked & Claimed!'
+                  {isClaimed
+                    ? '✓ Docked & Claimed (+0 XP Replay)'
+                    : savingXp
+                    ? 'Claiming XP...'
                     : dockStatus.allDocked
-                    ? isCompleted
-                      ? 'Verify Dock (+Replay XP)'
-                      : `Complete Dock (+${level.xpReward} XP)`
+                    ? `Complete Dock (+${level.xpReward} XP)`
                     : `Align Drones (${dockStatus.dockedCount}/${dockStatus.totalCount})`}
                 </span>
               </button>

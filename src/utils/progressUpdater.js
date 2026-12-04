@@ -50,8 +50,15 @@ export function computeNextStreak(lastActiveDate, currentStreak = 0) {
 }
 
 /**
- * Atomically awards XP, updates level, daily streak, completedChallenges,
+ * Track active in-flight XP submissions per (uid, missionId) so rapid double-clicks
+ * or Cmd/Ctrl+Enter repeats cannot start overlapping transactions.
+ */
+const inFlightClaims = new Set();
+
+/**
+ * Atomically awards one-time XP, updates level, daily streak, completedChallenges,
  * and propertyMastery[property] inside Cloud Firestore users/{uid}.
+ * Returns { alreadyClaimed: true, xpAdded: 0 } if missionId is already completed or in flight.
  */
 export async function recordChallengeSolve({
   uid,
@@ -63,63 +70,104 @@ export async function recordChallengeSolve({
     throw new Error('Missing Firestore or challenge context.');
   }
 
+  const missionId = challenge.id;
+  const isCustom = Boolean(challenge.isCustom);
+  const lockKey = missionId ? `${uid}::${missionId}` : null;
+
+  if (!isCustom && lockKey) {
+    if (inFlightClaims.has(lockKey)) {
+      return {
+        alreadyClaimed: true,
+        xpAdded: 0,
+        earnedXp: 0,
+        multiplier: 1,
+        newXp: 0,
+        newLevel: 1,
+        leveledUp: false,
+        newStreak: 0,
+        isFirstSolve: false,
+      };
+    }
+    inFlightClaims.add(lockKey);
+  }
+
   const userRef = doc(db, 'users', uid);
 
-  return runTransaction(db, async (tx) => {
-    const snap = await tx.get(userRef);
-    const data = snap.exists() ? snap.data() : {};
+  try {
+    return await runTransaction(db, async (tx) => {
+      const snap = await tx.get(userRef);
+      const data = snap.exists() ? snap.data() : {};
 
-    const prevXp = data.xp ?? 0;
-    const prevLevel = data.level ?? 1;
-    const prevStreak = data.streak ?? 0;
-    const completed = Array.isArray(data.completedChallenges) ? data.completedChallenges : [];
-    const isCustom = Boolean(challenge.isCustom);
-    const isFirstSolve = isCustom ? true : !completed.includes(challenge.id);
+      const prevXp = data.xp ?? 0;
+      const prevLevel = data.level ?? 1;
+      const prevStreak = data.streak ?? 0;
+      const completed = Array.isArray(data.completedChallenges) ? data.completedChallenges : [];
 
-    const multiplier = getComboMultiplier(comboCount);
-    const baseXp = isFirstSolve ? challenge.xpReward || 100 : 25;
-    const speedExtra = speedBonus ? 25 : 0;
-    const earnedXp = Math.round(baseXp * multiplier) + speedExtra;
+      if (!isCustom && missionId && completed.includes(missionId)) {
+        return {
+          alreadyClaimed: true,
+          xpAdded: 0,
+          earnedXp: 0,
+          multiplier: 1,
+          newXp: prevXp,
+          newLevel: prevLevel,
+          leveledUp: false,
+          newStreak: prevStreak,
+          isFirstSolve: false,
+        };
+      }
 
-    const newXp = prevXp + earnedXp;
-    const newLevel = calculateLevel(newXp);
-    const leveledUp = newLevel > prevLevel;
-    const { streak: newStreak, today } = computeNextStreak(data.lastActiveDate, prevStreak);
+      const multiplier = getComboMultiplier(comboCount);
+      const baseXp = challenge.xpReward || 100;
+      const speedExtra = speedBonus ? 25 : 0;
+      const earnedXp = Math.round(baseXp * multiplier) + speedExtra;
 
-    const prevProperty = data.propertyMastery?.[challenge.property] || {};
+      const newXp = prevXp + earnedXp;
+      const newLevel = calculateLevel(newXp);
+      const leveledUp = newLevel > prevLevel;
+      const { streak: newStreak, today } = computeNextStreak(data.lastActiveDate, prevStreak);
 
-    const updatePayload = {
-      xp: newXp,
-      level: newLevel,
-      streak: newStreak,
-      lastActiveDate: today,
-      propertyMastery: {
-        ...(data.propertyMastery || {}),
-        [challenge.property]: {
-          status: 'mastered',
-          masteryScore: 100,
-          attempts: (prevProperty.attempts ?? 0) + 1,
-          lastMode: challenge.mode,
-          lastSolvedAt: today,
+      const prevProperty = data.propertyMastery?.[challenge.property] || {};
+
+      const updatePayload = {
+        xp: newXp,
+        level: newLevel,
+        streak: newStreak,
+        lastActiveDate: today,
+        propertyMastery: {
+          ...(data.propertyMastery || {}),
+          [challenge.property]: {
+            status: 'mastered',
+            masteryScore: 100,
+            attempts: (prevProperty.attempts ?? 0) + 1,
+            lastMode: challenge.mode,
+            lastSolvedAt: today,
+          },
         },
-      },
-      updatedAt: serverTimestamp(),
-    };
+        updatedAt: serverTimestamp(),
+      };
 
-    if (!isCustom) {
-      updatePayload.completedChallenges = arrayUnion(challenge.id);
+      if (!isCustom && missionId) {
+        updatePayload.completedChallenges = arrayUnion(missionId);
+      }
+
+      tx.set(userRef, updatePayload, { merge: true });
+
+      return {
+        alreadyClaimed: false,
+        xpAdded: earnedXp,
+        earnedXp,
+        multiplier,
+        newXp,
+        newLevel,
+        leveledUp,
+        newStreak,
+        isFirstSolve: true,
+      };
+    });
+  } finally {
+    if (lockKey) {
+      inFlightClaims.delete(lockKey);
     }
-
-    tx.set(userRef, updatePayload, { merge: true });
-
-    return {
-      earnedXp,
-      multiplier,
-      newXp,
-      newLevel,
-      leveledUp,
-      newStreak,
-      isFirstSolve,
-    };
-  });
+  }
 }

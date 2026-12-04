@@ -188,18 +188,18 @@ export default function GridRoverGame({ completedIds = [], onLevelComplete }) {
     hitHazard: false,
     allSolved: false,
   });
-  const [claimedId, setClaimedId] = useState(null);
+  const [claimedIds, setClaimedIds] = useState(() => new Set());
   const [savingXp, setSavingXp] = useState(false);
   const [xpBanner, setXpBanner] = useState(null);
   const iframeRef = useRef(null);
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
   const isCompleted = completedSet.has(level.id);
+  const isClaimed = isCompleted || claimedIds.has(level.id);
 
   useEffect(() => {
     setCssCode(level.starterCss);
     setShowHint(false);
-    setClaimedId(null);
     setXpBanner(null);
   }, [level]);
 
@@ -274,17 +274,18 @@ export default function GridRoverGame({ completedIds = [], onLevelComplete }) {
   });
 
   const handleClaim = async () => {
-    if (!status.allSolved || savingXp) {
+    if (isClaimed || savingXp) return;
+    if (!status.allSolved) {
       soundEngine.playError();
       return;
     }
 
+    setSavingXp(true);
     soundEngine.playSuccess();
     confetti({ particleCount: 55, spread: 65, origin: { y: 0.68 } });
-    setClaimedId(level.id);
+    setClaimedIds((prev) => new Set(prev).add(level.id));
 
     if (onLevelComplete) {
-      setSavingXp(true);
       try {
         const res = await onLevelComplete({
           id: level.id,
@@ -293,12 +294,16 @@ export default function GridRoverGame({ completedIds = [], onLevelComplete }) {
           mode: 'arcade-grid',
           xpReward: level.xpReward,
         });
-        if (res?.earnedXp) {
+        if (res?.alreadyClaimed) {
+          setXpBanner('Already claimed (+0 XP Replay)');
+        } else if (res?.earnedXp > 0) {
           setXpBanner(`+${res.earnedXp} XP Earned!`);
         }
       } finally {
         setSavingXp(false);
       }
+    } else {
+      setSavingXp(false);
     }
   };
 
@@ -443,21 +448,23 @@ export default function GridRoverGame({ completedIds = [], onLevelComplete }) {
               <button
                 type="button"
                 onClick={handleClaim}
-                disabled={!status.allSolved || savingXp}
+                disabled={!status.allSolved || savingXp || isClaimed}
                 className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all ${
-                  status.allSolved
+                  isClaimed
+                    ? 'bg-[#14B8A6]/20 border border-[#14B8A6]/50 text-[#14B8A6] cursor-not-allowed pointer-events-none'
+                    : status.allSolved && !savingXp
                     ? 'bg-[#14B8A6] hover:bg-[#0d9488] text-[#0f172a] shadow-[0_0_22px_rgba(20,184,166,0.35)]'
-                    : 'bg-[#1E232A] border border-[#343D4B] text-slate-500 cursor-not-allowed'
+                    : 'bg-[#1E232A] border border-[#343D4B] text-slate-500 cursor-not-allowed pointer-events-none'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  {claimedId === level.id
-                    ? 'Core Charged!'
+                  {isClaimed
+                    ? '✓ Docked & Claimed (+0 XP Replay)'
+                    : savingXp
+                    ? 'Claiming XP...'
                     : status.allSolved
-                    ? isCompleted
-                      ? 'Verify Run (+Replay XP)'
-                      : `Charge Cores (+${level.xpReward} XP)`
+                    ? `Charge Cores (+${level.xpReward} XP)`
                     : `Dock Cores (${status.chargedCount}/${status.totalCount})`}
                 </span>
               </button>

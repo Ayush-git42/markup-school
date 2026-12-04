@@ -94,19 +94,20 @@ export default function ChallengeArena({
 
       if (outcome.leveledUp) {
         soundEngine.playLevelUp();
-      } else if (outcome.multiplier > 1) {
+      } else if (!outcome.alreadyClaimed && outcome.multiplier > 1) {
         soundEngine.playCombo(nextCombo);
       } else {
         soundEngine.playSuccess();
       }
 
-      fireConfetti(challenge.isBoss || outcome.leveledUp);
-      setFloatingXp({ id: Date.now(), amount: outcome.earnedXp, multiplier: outcome.multiplier });
+      if (!outcome.alreadyClaimed) {
+        fireConfetti(challenge.isBoss || outcome.leveledUp);
+        setFloatingXp({ id: Date.now(), amount: outcome.earnedXp, multiplier: outcome.multiplier });
+        setTimeout(() => {
+          setFloatingXp(null);
+        }, 2200);
+      }
       setSolveResult(outcome);
-
-      setTimeout(() => {
-        setFloatingXp(null);
-      }, 2200);
     } catch (err) {
       setSaveError(err?.message || 'Could not save progress to Firestore.');
     } finally {
@@ -352,9 +353,9 @@ export default function ChallengeArena({
                       </span>
                     </div>
                     <p className="text-xs text-teal-100 mt-1">
-                      {solveResult.isFirstSolve
-                        ? `Mastered "${challenge.property}" · Streak: ${solveResult.newStreak} day(s)`
-                        : `Replay bonus earned · Total XP: ${solveResult.newXp}`}
+                      {solveResult.alreadyClaimed
+                        ? `Already mastered · Replay verified (+0 XP) · Total XP: ${solveResult.newXp}`
+                        : `Mastered "${challenge.property}" · Streak: ${solveResult.newStreak} day(s)`}
                     </p>
                   </div>
                 </div>

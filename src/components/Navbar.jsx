@@ -192,19 +192,19 @@ export default function Navbar({
             <Users className="w-4 h-4" />
           </button>
           {/* Streak Pill */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono">
-            <Flame className="w-3.5 h-3.5 text-[#FF6B2B]" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono whitespace-nowrap shrink-0">
+            <Flame className="w-3.5 h-3.5 text-[#FF6B2B] shrink-0" />
             <span className="text-white font-semibold">{streak}d</span>
           </div>
 
           {/* Level & XP Pill */}
-          <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono">
-            <Trophy className="w-3.5 h-3.5 text-[#14B8A6]" />
+          <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono whitespace-nowrap shrink-0">
+            <Trophy className="w-3.5 h-3.5 text-[#14B8A6] shrink-0" />
             <span className="text-[#14B8A6] font-semibold">Lv.{level}</span>
             <span className="text-slate-500 hidden sm:inline">·</span>
-            <span className="hidden sm:inline-flex items-center gap-1 text-white font-semibold">
-              <Zap className="w-3 h-3 text-[#FF6B2B]" />
-              {xp} XP
+            <span className="hidden sm:inline-flex items-center gap-1 text-white font-semibold whitespace-nowrap">
+              <Zap className="w-3 h-3 text-[#FF6B2B] shrink-0" />
+              <span>{xp} XP</span>
             </span>
           </div>
 

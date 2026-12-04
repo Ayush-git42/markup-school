@@ -34,6 +34,7 @@ export default function CapstoneProjects({ onBackHome }) {
     results: [],
   });
   const [saving, setSaving] = useState(false);
+  const [claimedIds, setClaimedIds] = useState(() => new Set());
   const [xpBanner, setXpBanner] = useState('');
 
   const completedSet = useMemo(
@@ -41,6 +42,7 @@ export default function CapstoneProjects({ onBackHome }) {
     [userProfile?.completedChallenges]
   );
   const isCompleted = completedSet.has(project.id);
+  const isClaimed = isCompleted || claimedIds.has(project.id);
   const clearedCount = CAPSTONE_PROJECTS.filter((p) => completedSet.has(p.id)).length;
 
   useEffect(() => {
@@ -50,16 +52,18 @@ export default function CapstoneProjects({ onBackHome }) {
   }, [project]);
 
   const handleSubmit = async () => {
-    if (!evalReport.allPassed || saving) {
+    if (isClaimed || saving) return;
+    if (!evalReport.allPassed) {
       soundEngine.playError();
       return;
     }
 
+    setSaving(true);
     soundEngine.playSuccess();
     confetti({ particleCount: 75, spread: 70, origin: { y: 0.65 } });
+    setClaimedIds((prev) => new Set(prev).add(project.id));
 
     if (user?.uid) {
-      setSaving(true);
       try {
         const res = await recordChallengeSolve({
           uid: user.uid,
@@ -72,7 +76,9 @@ export default function CapstoneProjects({ onBackHome }) {
           },
           comboCount: 1,
         });
-        if (res?.earnedXp) {
+        if (res?.alreadyClaimed) {
+          setXpBanner('Already claimed (+0 XP Replay)');
+        } else if (res?.earnedXp > 0) {
           setXpBanner(`+${res.earnedXp} XP Earned!`);
         }
       } catch (err) {
@@ -80,6 +86,8 @@ export default function CapstoneProjects({ onBackHome }) {
       } finally {
         setSaving(false);
       }
+    } else {
+      setSaving(false);
     }
   };
 
@@ -257,19 +265,23 @@ export default function CapstoneProjects({ onBackHome }) {
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={!evalReport.allPassed || saving}
+                disabled={!evalReport.allPassed || saving || isClaimed}
                 className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all ${
-                  evalReport.allPassed
+                  isClaimed
+                    ? 'bg-[#14B8A6]/20 border border-[#14B8A6]/50 text-[#14B8A6] cursor-not-allowed pointer-events-none'
+                    : evalReport.allPassed && !saving
                     ? 'bg-[#14B8A6] hover:bg-[#0d9488] text-[#0f172a] shadow-[0_0_22px_rgba(20,184,166,0.35)]'
-                    : 'bg-[#1E232A] border border-[#343D4B] text-slate-500 cursor-not-allowed'
+                    : 'bg-[#1E232A] border border-[#343D4B] text-slate-500 cursor-not-allowed pointer-events-none'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  {evalReport.allPassed
-                    ? isCompleted
-                      ? 'Verify Project (+Replay XP)'
-                      : `Ship Project (+${project.xpReward} XP)`
+                  {isClaimed
+                    ? '✓ Completed (+0 XP Replay)'
+                    : saving
+                    ? 'Shipping XP...'
+                    : evalReport.allPassed
+                    ? `Ship Project (+${project.xpReward} XP)`
                     : `Pass Checks (${evalReport.passedCount}/${evalReport.totalCount})`}
                 </span>
               </button>
