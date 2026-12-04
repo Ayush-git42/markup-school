@@ -93,8 +93,8 @@ export default function Navbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#343D4B] bg-[#1E232A]/95 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2 xl:gap-3">
-        <div className="flex items-center gap-2.5 xl:gap-4 min-w-0">
+      <div className="flex items-center justify-between gap-4 w-full max-w-7xl mx-auto px-4 h-16">
+        <div className="flex items-center gap-3 xl:gap-4 min-w-0">
           <button
             type="button"
             onClick={() => {
@@ -135,9 +135,15 @@ export default function Navbar({
           </nav>
         </div>
 
-        <div className="flex items-center gap-1.5 xl:gap-2.5 shrink-0">
+        <div className="ml-auto flex items-center gap-2 shrink-0">
+          {/* Visual divider separating Nav tabs from player stats */}
+          <span
+            className="hidden lg:block h-5 w-px bg-slate-700/80 mx-1 shrink-0"
+            aria-hidden="true"
+          />
+
           {/* Combined Compact Status Pill (Streak • Level • XP) */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono whitespace-nowrap shrink-0">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono whitespace-nowrap shrink-0">
             <span className="hidden sm:inline-flex items-center gap-1 text-white font-semibold">
               <Flame className="w-3.5 h-3.5 text-[#FF6B2B] shrink-0" />
               <span>{streak}d</span>
