@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Play } from 'lucide-react';
+import TrackHeader3D from '../components/TrackHeader3D';
 import { useAuth } from '../context/AuthContext';
 import { getTrackById } from '../data/tracks';
 import soundEngine from '../utils/soundEngine';
@@ -58,7 +59,7 @@ export default function TrackExplorer({ trackId, onBackHome, onSelectLesson }) {
           </span>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 flex-1">
             <h1 className="text-3xl font-extrabold text-white">
               {track.title} Structured Explorer
@@ -82,25 +83,34 @@ export default function TrackExplorer({ trackId, onBackHome, onSelectLesson }) {
                 />
               </div>
             </div>
+
+            {firstUnlearned && (
+              <div className="pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onSelectLesson(firstUnlearned);
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FF6B2B] hover:bg-[#ff7d45] text-white font-bold text-sm shadow-orangeGlow transition-all"
+                >
+                  <Play className="w-4 h-4" />
+                  <span>
+                    {done === 0
+                      ? 'Start from Beginning'
+                      : `Continue: ${firstUnlearned.tagOrProperty}`}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
 
-          {firstUnlearned && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onSelectLesson(firstUnlearned);
-              }}
-              className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FF6B2B] hover:bg-[#ff7d45] text-white font-bold text-sm shadow-orangeGlow transition-all"
-            >
-              <Play className="w-4 h-4" />
-              <span>
-                {done === 0
-                  ? 'Start from Beginning'
-                  : `Continue: ${firstUnlearned.tagOrProperty}`}
-              </span>
-            </button>
-          )}
+          <div className="flex flex-col items-center shrink-0">
+            <TrackHeader3D trackId={track.id} />
+            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              {track.id === 'css3' ? 'Hover 3D Box Model' : 'Hover 3D DOM Layers'}
+            </span>
+          </div>
         </div>
       </section>
 

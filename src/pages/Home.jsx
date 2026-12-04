@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import CustomDrillModal from '../components/CustomDrillModal';
 import CursorTrackingBot from '../components/CursorTrackingBot';
+import TiltCard3D from '../components/TiltCard3D';
 import { useAuth } from '../context/AuthContext';
 import { ALL_ARENA_CHALLENGES, ALL_TRACK_LESSONS, TRACKS } from '../data/tracks';
 import soundEngine from '../utils/soundEngine';
@@ -203,153 +204,147 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
 
             if (track.locked) {
               return (
-                <motion.div
+                <TiltCard3D
                   key={track.id}
+                  spotlightColor="rgba(251, 191, 36, 0.14)"
+                >
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: idx * 0.07 }}
+                    className="relative h-full rounded-2xl bg-[#262D37]/80 border border-[#343D4B] hover:border-amber-400/60 p-6 shadow-arcade flex flex-col justify-between gap-5 overflow-hidden select-none group transition-colors"
+                    style={{ transformStyle: 'preserve-3d' }}
+                  >
+                    <div className="relative space-y-3" style={{ transformStyle: 'preserve-3d' }}>
+                      <div className="flex items-center justify-between" style={{ transformStyle: 'preserve-3d' }}>
+                        <motion.div
+                          animate={{ rotate: [0, 4, -4, 0] }}
+                          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                          style={{ transform: 'translateZ(20px)' }}
+                          className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300"
+                        >
+                          <Icon className="w-6 h-6" />
+                        </motion.div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-mono font-bold animate-pulse">
+                          <Lock className="w-3 h-3" />
+                          UPCOMING
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-xl font-extrabold text-slate-200">
+                          {track.title}
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                          {track.subtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setNotifyJs((prev) => !prev);
+                      }}
+                      className={`relative w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
+                        notifyJs
+                          ? 'bg-[#14B8A6]/15 border-[#14B8A6] text-[#14B8A6]'
+                          : 'bg-[#1E232A] border-[#343D4B] text-slate-300 hover:border-amber-400/50'
+                      }`}
+                    >
+                      {notifyJs ? (
+                        <>
+                          <BellRing className="w-3.5 h-3.5" />
+                          <span>Notified on Launch!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Bell className="w-3.5 h-3.5" />
+                          <span>Notify Me</span>
+                        </>
+                      )}
+                    </button>
+                  </motion.div>
+                </TiltCard3D>
+              );
+            }
+
+            return (
+              <TiltCard3D
+                key={track.id}
+                spotlightColor={`${track.accent}28`}
+              >
+                <motion.button
+                  type="button"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -6 }}
-                  transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-                  className="relative h-full rounded-2xl bg-[#262D37]/80 border border-[#343D4B] hover:border-amber-400/60 p-6 shadow-arcade flex flex-col justify-between gap-5 overflow-hidden select-none group transition-colors"
+                  whileTap={{ scale: 0.99 }}
+                  transition={{ duration: 0.3, delay: idx * 0.07 }}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onOpenTrack(track.id);
+                  }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="relative w-full h-full text-left rounded-2xl bg-[#262D37] border border-[#343D4B] hover:border-[#FF6B2B]/80 p-6 shadow-arcade flex flex-col justify-between gap-5 transition-colors group overflow-hidden"
                 >
-                  <div
-                    aria-hidden="true"
-                    className="absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                    style={{
-                      boxShadow:
-                        'inset 0 0 28px rgba(251, 191, 36, 0.14), 0 0 24px rgba(251, 191, 36, 0.12)',
-                    }}
-                  />
-                  <div className="relative space-y-3">
-                    <div className="flex items-center justify-between">
-                      <motion.div
-                        animate={{ rotate: [0, 4, -4, 0] }}
-                        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                        className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300"
+                  <div className="relative space-y-3" style={{ transformStyle: 'preserve-3d' }}>
+                    <div className="flex items-center justify-between" style={{ transformStyle: 'preserve-3d' }}>
+                      <div
+                        className="p-2.5 rounded-xl border transition-transform group-hover:scale-110"
+                        style={{
+                          transform: 'translateZ(20px)',
+                          backgroundColor: `${track.accent}18`,
+                          borderColor: `${track.accent}45`,
+                          color: track.accent,
+                        }}
                       >
                         <Icon className="w-6 h-6" />
-                      </motion.div>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-mono font-bold animate-pulse">
-                        <Lock className="w-3 h-3" />
-                        UPCOMING
+                      </div>
+                      <span
+                        className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold"
+                        style={{
+                          backgroundColor: `${track.accent}18`,
+                          color: track.accent,
+                        }}
+                      >
+                        {track.badge}
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="text-xl font-extrabold text-slate-200">
+                      <h3 className="text-xl font-extrabold text-white group-hover:text-[#FF6B2B] transition-colors">
                         {track.title}
                       </h3>
-                      <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
                         {track.subtitle}
                       </p>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setNotifyJs((prev) => !prev);
-                    }}
-                    className={`relative w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
-                      notifyJs
-                        ? 'bg-[#14B8A6]/15 border-[#14B8A6] text-[#14B8A6]'
-                        : 'bg-[#1E232A] border-[#343D4B] text-slate-300 hover:border-amber-400/50'
-                    }`}
-                  >
-                    {notifyJs ? (
-                      <>
-                        <BellRing className="w-3.5 h-3.5" />
-                        <span>Notified on Launch!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Bell className="w-3.5 h-3.5" />
-                        <span>Notify Me</span>
-                      </>
-                    )}
-                  </button>
-                </motion.div>
-              );
-            }
-
-            return (
-              <motion.button
-                key={track.id}
-                type="button"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -6 }}
-                whileTap={{ scale: 0.99 }}
-                transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-                onClick={() => {
-                  soundEngine.playClick();
-                  onOpenTrack(track.id);
-                }}
-                className="relative h-full text-left rounded-2xl bg-[#262D37] border border-[#343D4B] hover:border-[#FF6B2B]/80 p-6 shadow-arcade flex flex-col justify-between gap-5 transition-colors group overflow-hidden"
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                  style={{
-                    boxShadow: `inset 0 0 28px ${track.accent}24, 0 0 24px ${track.accent}22`,
-                  }}
-                />
-                <div className="relative space-y-3">
-                  <div className="flex items-center justify-between">
-                    <motion.div
-                      whileHover={{ rotate: -8, scale: 1.1 }}
-                      className="p-2.5 rounded-xl border transition-transform group-hover:scale-110"
-                      style={{
-                        backgroundColor: `${track.accent}18`,
-                        borderColor: `${track.accent}45`,
-                        color: track.accent,
-                      }}
-                    >
-                      <Icon className="w-6 h-6" />
-                    </motion.div>
-                    <span
-                      className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold"
-                      style={{
-                        backgroundColor: `${track.accent}18`,
-                        color: track.accent,
-                      }}
-                    >
-                      {track.badge}
-                    </span>
+                  <div className="space-y-2.5 w-full">
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="text-slate-300">
+                        {done} / {total} {track.unitLabel}
+                      </span>
+                      <span className="text-[#14B8A6] font-bold">{pct}%</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-[#1E232A] border border-[#343D4B] overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${pct}%` }}
+                        transition={{ duration: 0.6, ease: 'easeOut' }}
+                        className="h-full rounded-full"
+                        style={{ backgroundColor: track.accent }}
+                      />
+                    </div>
+                    <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-white">
+                      <span>Explore {track.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#FF6B2B] group-hover:translate-x-1 transition-transform" />
+                    </div>
                   </div>
-
-                  <div>
-                    <h3 className="text-xl font-extrabold text-white group-hover:text-[#FF6B2B] transition-colors">
-                      {track.title}
-                    </h3>
-                    <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
-                      {track.subtitle}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 w-full">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-slate-300">
-                      {done} / {total} {track.unitLabel}
-                    </span>
-                    <span className="text-[#14B8A6] font-bold">{pct}%</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#1E232A] border border-[#343D4B] overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${pct}%` }}
-                      transition={{ duration: 0.6, ease: 'easeOut' }}
-                      className="h-full rounded-full"
-                      style={{ backgroundColor: track.accent }}
-                    />
-                  </div>
-                  <div className="pt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-                    <span>Explore {track.title}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#FF6B2B] group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </motion.button>
+                </motion.button>
+              </TiltCard3D>
             );
           })}
         </div>
@@ -380,7 +375,7 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
           {ARENA_HUB_CATEGORIES.map((cat, idx) => {
             const Icon = cat.icon;
             const matching = ALL_ARENA_CHALLENGES.filter((c) =>
@@ -389,47 +384,52 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
             const cleared = matching.filter((c) => completedSet.has(c.id)).length;
 
             return (
-              <motion.button
+              <TiltCard3D
                 key={cat.id}
-                type="button"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.15 + idx * 0.06 }}
-                whileHover={{ y: -3 }}
-                onClick={() => {
-                  soundEngine.playClick();
-                  setActiveHubCategory(cat);
-                }}
-                className="text-left rounded-2xl bg-[#262D37] border border-[#343D4B] hover:border-slate-500 p-5 shadow-arcade flex flex-col justify-between gap-4 transition-colors"
+                spotlightColor={`${cat.accent}24`}
               >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div
-                      className="p-2 rounded-xl border"
-                      style={{
-                        backgroundColor: `${cat.accent}18`,
-                        borderColor: `${cat.accent}45`,
-                        color: cat.accent,
-                      }}
-                    >
-                      <Icon className="w-5 h-5" />
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.15 + idx * 0.06 }}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setActiveHubCategory(cat);
+                  }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="w-full h-full text-left rounded-2xl bg-[#262D37] border border-[#343D4B] hover:border-slate-500 p-5 shadow-arcade flex flex-col justify-between gap-4 transition-colors group"
+                >
+                  <div className="space-y-2.5" style={{ transformStyle: 'preserve-3d' }}>
+                    <div className="flex items-center justify-between" style={{ transformStyle: 'preserve-3d' }}>
+                      <div
+                        className="p-2 rounded-xl border transition-transform group-hover:scale-110"
+                        style={{
+                          transform: 'translateZ(20px)',
+                          backgroundColor: `${cat.accent}18`,
+                          borderColor: `${cat.accent}45`,
+                          color: cat.accent,
+                        }}
+                      >
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        {cleared}/{matching.length} cleared
+                      </span>
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400">
-                      {cleared}/{matching.length} cleared
-                    </span>
+
+                    <h3 className="text-base font-extrabold text-white">{cat.title}</h3>
+                    <p className="text-xs text-slate-400 leading-relaxed">{cat.subtitle}</p>
                   </div>
 
-                  <h3 className="text-base font-extrabold text-white">{cat.title}</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">{cat.subtitle}</p>
-                </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-[#343D4B] text-xs font-mono">
-                  <span style={{ color: cat.accent }}>{cat.badge}</span>
-                  <span className="inline-flex items-center gap-1 text-slate-200">
-                    Open <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </motion.button>
+                  <div className="flex items-center justify-between pt-2 border-t border-[#343D4B] text-xs font-mono">
+                    <span style={{ color: cat.accent }}>{cat.badge}</span>
+                    <span className="inline-flex items-center gap-1 text-slate-200">
+                      Open <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </motion.button>
+              </TiltCard3D>
             );
           })}
         </div>

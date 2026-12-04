@@ -12,6 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import MasteryHeatmap from '../components/MasteryHeatmap';
+import RankPrism3D from '../components/RankPrism3D';
 import { useAuth } from '../context/AuthContext';
 import { ALL_TRACK_LESSONS } from '../data/tracks';
 import { getLevelProgress } from '../utils/progressUpdater';
@@ -105,16 +106,20 @@ export default function ProfileDashboard({ onBackHome, onSelectLesson }) {
       {/* Editable Nickname & Level Card */}
       <section className="rounded-2xl bg-[#262D37] border border-[#343D4B] p-6 shadow-arcade grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#FF6B2B]/15 border border-[#FF6B2B]/40 flex items-center justify-center text-[#FF6B2B] font-extrabold text-lg">
-              {(userProfile?.displayName || initialName || 'M')[0].toUpperCase()}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-[#FF6B2B]/15 border border-[#FF6B2B]/40 flex items-center justify-center text-[#FF6B2B] font-extrabold text-lg shrink-0">
+                {(userProfile?.displayName || initialName || 'M')[0].toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-xl font-extrabold text-white truncate">
+                  {userProfile?.displayName || initialName || 'Developer'}
+                </h1>
+                <p className="text-xs font-mono text-slate-400 truncate">{user?.email}</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-extrabold text-white">
-                {userProfile?.displayName || initialName || 'Developer'}
-              </h1>
-              <p className="text-xs font-mono text-slate-400">{user?.email}</p>
-            </div>
+
+            <RankPrism3D level={levelInfo.level} streak={streak} xp={xp} />
           </div>
 
           <form onSubmit={handleSaveName} className="space-y-2.5">

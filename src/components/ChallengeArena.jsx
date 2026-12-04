@@ -308,10 +308,38 @@ export default function ChallengeArena({
                 animate={{ opacity: 1, scale: 1 }}
                 className="rounded-2xl bg-[#14B8A6]/15 border border-[#14B8A6] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-tealGlow"
               >
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-xl bg-[#14B8A6] text-[#0f172a] shrink-0">
-                    <Trophy className="w-5 h-5" />
+                <div className="flex items-center gap-4">
+                  {/* 3D Spinning Arcade XP Coin */}
+                  <div style={{ perspective: '600px' }} className="w-12 h-12 shrink-0 flex items-center justify-center">
+                    <motion.div
+                      animate={{ rotateY: [0, 360] }}
+                      transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
+                      style={{ transformStyle: 'preserve-3d' }}
+                      className="relative w-12 h-12"
+                    >
+                      <div
+                        className="absolute inset-0 rounded-full bg-gradient-to-br from-[#14B8A6] to-[#0D9488] border-2 border-[#FF6B2B] flex flex-col items-center justify-center shadow-[0_0_16px_rgba(20,184,166,0.65)]"
+                        style={{ backfaceVisibility: 'hidden' }}
+                      >
+                        <span className="font-mono text-[10px] font-black text-[#0f172a] leading-none">
+                          +{solveResult.earnedXp}
+                        </span>
+                        <span className="font-mono text-[8px] font-extrabold text-[#0f172a]">
+                          XP
+                        </span>
+                      </div>
+                      <div
+                        className="absolute inset-0 rounded-full bg-gradient-to-br from-[#FF6B2B] to-[#EA580C] border-2 border-[#14B8A6] flex items-center justify-center shadow-[0_0_16px_rgba(255,107,43,0.65)]"
+                        style={{
+                          transform: 'rotateY(180deg)',
+                          backfaceVisibility: 'hidden',
+                        }}
+                      >
+                        <Trophy className="w-5 h-5 text-white" />
+                      </div>
+                    </motion.div>
                   </div>
+
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-base font-extrabold text-white">
