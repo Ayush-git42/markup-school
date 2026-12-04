@@ -7,6 +7,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
+          vendor: ['react', 'react-dom', 'canvas-confetti'],
           firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
           motion: ['framer-motion'],
           genai: ['@google/genai'],

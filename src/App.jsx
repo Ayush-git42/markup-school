@@ -100,6 +100,9 @@ export default function App() {
               onOpenTrack={(trackId) =>
                 navigate({ view: 'track', trackId }, `/track/${trackId}`)
               }
+              onSelectLesson={(lesson) =>
+                navigate({ view: 'lesson', lesson }, `/lesson/${lesson.id}`)
+              }
               onLaunchChallenge={(challenge) => {
                 setReturnLesson(null);
                 navigate(

@@ -8,18 +8,20 @@ import {
   Bug,
   CheckCircle2,
   Code2,
+  Flame,
   Lock,
   Palette,
   Play,
   Sliders,
   Sparkles,
+  Trophy,
   X,
   Zap,
 } from 'lucide-react';
 import CustomDrillModal from '../components/CustomDrillModal';
-import WebDevOrbitalCube from '../components/WebDevOrbitalCube';
+import DomLayerSculpture from '../components/DomLayerSculpture';
 import { useAuth } from '../context/AuthContext';
-import { ALL_ARENA_CHALLENGES, TRACKS } from '../data/tracks';
+import { ALL_ARENA_CHALLENGES, ALL_TRACK_LESSONS, TRACKS } from '../data/tracks';
 import soundEngine from '../utils/soundEngine';
 
 const TRACK_ICONS = {
@@ -58,7 +60,7 @@ const ARENA_HUB_CATEGORIES = [
   },
 ];
 
-export default function Home({ onOpenTrack, onLaunchChallenge }) {
+export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge }) {
   const { user, userProfile } = useAuth();
   const [notifyJs, setNotifyJs] = useState(false);
   const [jsTooltipOpen, setJsTooltipOpen] = useState(false);
@@ -71,10 +73,22 @@ export default function Home({ onOpenTrack, onLaunchChallenge }) {
     user?.email?.split('@')[0] ||
     'Developer';
 
+  const streak = userProfile?.streak ?? 0;
+  const level = userProfile?.level ?? 1;
+  const xp = userProfile?.xp ?? 0;
+
   const completedSet = useMemo(
     () => new Set(userProfile?.completedChallenges || []),
     [userProfile?.completedChallenges]
   );
+
+  const nextLesson = useMemo(() => {
+    return (
+      ALL_TRACK_LESSONS.find((l) => !completedSet.has(l.id)) ||
+      ALL_TRACK_LESSONS[0] ||
+      null
+    );
+  }, [completedSet]);
 
   const hubChallenges = useMemo(() => {
     if (!activeHubCategory) return [];
@@ -93,30 +107,78 @@ export default function Home({ onOpenTrack, onLaunchChallenge }) {
 
   return (
     <main className="relative z-10 max-w-6xl mx-auto px-6 py-9 space-y-10">
-      {/* Personalized Animated Greeting + Compact 3D Orbital Cube */}
+      {/* Two-Column Hero: Personalized Greeting + 3D Isometric DOM Layer Stack */}
       <motion.section
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="rounded-2xl bg-[#262D37]/75 border border-[#343D4B] p-6 sm:p-7 shadow-arcade flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden"
+        className="rounded-2xl bg-[#262D37]/80 backdrop-blur-md border border-[#343D4B] p-6 sm:p-8 shadow-arcade grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden"
       >
-        <div className="space-y-2.5 text-center md:text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1E232A] border border-[#343D4B] text-[11px] font-mono text-[#14B8A6]">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF6B2B]" />
-            <span>GUIDED INTERACTIVE CURRICULUM</span>
+        <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1E232A] border border-[#343D4B] text-[11px] font-mono text-[#14B8A6]">
+              <Sparkles className="w-3.5 h-3.5 text-[#FF6B2B]" />
+              <span>GUIDED STUDIO TRACKS</span>
+            </span>
+
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1E232A] border border-[#343D4B] text-[11px] font-mono text-slate-200">
+              <Flame className="w-3.5 h-3.5 text-[#FF6B2B]" />
+              <span>{streak}d Streak</span>
+              <span className="text-slate-600">·</span>
+              <Trophy className="w-3.5 h-3.5 text-[#14B8A6]" />
+              <span className="text-[#14B8A6]">Lv.{level}</span>
+              <span className="text-slate-600">·</span>
+              <span>{xp} XP</span>
+            </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          <h1 className="text-3xl sm:text-4xl xl:text-[42px] font-extrabold tracking-tight text-white leading-[1.12]">
             Welcome back, <span className="text-[#FF6B2B]">{nickname}</span>!
           </h1>
-          <p className="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
-            Learn tag-by-tag with visual animated explainers, test examples in 1 click, and lock
-            in muscle memory inside the live sandbox.
+          <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            See how semantic HTML skeleton, CSS layout rules, and live browser pixels stack
+            together—master every tag step by step.
           </p>
+
+          <div className="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            {nextLesson && (
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => {
+                  soundEngine.playClick();
+                  onSelectLesson?.(nextLesson);
+                }}
+                className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#FF6B2B] hover:bg-[#ff7d45] text-white font-bold text-sm shadow-orangeGlow transition-colors"
+              >
+                <span>Continue Learning</span>
+                <span className="px-2 py-0.5 rounded-md bg-black/20 font-mono text-xs">
+                  {nextLesson.tagOrProperty}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </motion.button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setCustomDrillOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-[#1E232A] hover:bg-[#191e24] border border-[#14B8A6]/45 text-xs font-mono font-semibold text-[#14B8A6] transition-colors"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Custom AI Drill</span>
+            </button>
+          </div>
         </div>
 
-        <div className="shrink-0">
-          <WebDevOrbitalCube size="sm" />
+        <div className="lg:col-span-5 flex flex-col items-center justify-center">
+          <DomLayerSculpture />
+          <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
+            Hover to Explode DOM &amp; CSS Layers
+          </span>
         </div>
       </motion.section>
 
@@ -146,16 +208,21 @@ export default function Home({ onOpenTrack, onLaunchChallenge }) {
                   key={track.id}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: idx * 0.07 }}
+                  whileHover={{ y: -6 }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 22 }}
                   onMouseEnter={() => setJsTooltipOpen(true)}
                   onMouseLeave={() => setJsTooltipOpen(false)}
-                  className="relative rounded-2xl bg-[#262D37]/75 border border-[#343D4B] p-6 flex flex-col justify-between gap-5 overflow-hidden select-none"
+                  className="relative rounded-2xl bg-[#262D37]/80 border border-[#343D4B] hover:border-amber-400/50 p-6 flex flex-col justify-between gap-5 overflow-hidden select-none group transition-colors"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/25 text-amber-300">
+                      <motion.div
+                        animate={{ rotate: [0, 4, -4, 0] }}
+                        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                        className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-300"
+                      >
                         <Icon className="w-6 h-6" />
-                      </div>
+                      </motion.div>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-mono font-bold animate-pulse">
                         <Lock className="w-3 h-3" />
                         UPCOMING
@@ -216,19 +283,27 @@ export default function Home({ onOpenTrack, onLaunchChallenge }) {
                 type="button"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: idx * 0.07 }}
-                whileHover={{ y: -4, scale: 1.01 }}
+                whileHover={{ y: -6 }}
                 whileTap={{ scale: 0.99 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 22 }}
                 onClick={() => {
                   soundEngine.playClick();
                   onOpenTrack(track.id);
                 }}
-                className="text-left rounded-2xl bg-[#262D37] border border-[#343D4B] hover:border-[#FF6B2B]/70 p-6 shadow-arcade flex flex-col justify-between gap-5 transition-colors group"
+                className="relative text-left rounded-2xl bg-[#262D37] border border-[#343D4B] hover:border-[#FF6B2B]/80 p-6 shadow-arcade flex flex-col justify-between gap-5 transition-colors group overflow-hidden"
               >
-                <div className="space-y-3">
+                <div
+                  aria-hidden="true"
+                  className="absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                  style={{
+                    boxShadow: `inset 0 0 28px ${track.accent}24, 0 0 24px ${track.accent}22`,
+                  }}
+                />
+                <div className="relative space-y-3">
                   <div className="flex items-center justify-between">
-                    <div
-                      className="p-2.5 rounded-xl border"
+                    <motion.div
+                      whileHover={{ rotate: -8, scale: 1.1 }}
+                      className="p-2.5 rounded-xl border transition-transform group-hover:scale-110"
                       style={{
                         backgroundColor: `${track.accent}18`,
                         borderColor: `${track.accent}45`,
@@ -236,7 +311,7 @@ export default function Home({ onOpenTrack, onLaunchChallenge }) {
                       }}
                     >
                       <Icon className="w-6 h-6" />
-                    </div>
+                    </motion.div>
                     <span
                       className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold"
                       style={{
