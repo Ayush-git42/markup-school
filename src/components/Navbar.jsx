@@ -1,17 +1,25 @@
 import React, { useState } from 'react';
-import { Flame, LogOut, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
+import { Flame, Home, LayoutDashboard, LogOut, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 import soundEngine from '../utils/soundEngine';
 
-export default function Navbar({ onLogoClick = null }) {
+export default function Navbar({
+  currentView = 'home',
+  onGoHome = null,
+  onGoProfile = null,
+}) {
   const { user, userProfile, signOut } = useAuth();
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
 
   const xp = userProfile?.xp ?? 0;
   const level = userProfile?.level ?? 1;
   const streak = userProfile?.streak ?? 0;
-  const displayName = userProfile?.displayName || user?.displayName || 'Developer';
+  const displayName =
+    userProfile?.displayName ||
+    user?.displayName ||
+    user?.email?.split('@')[0] ||
+    'Developer';
 
   const handleToggleMute = () => {
     setMuted(soundEngine.toggleMute());
@@ -25,32 +33,67 @@ export default function Navbar({ onLogoClick = null }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#343D4B] bg-[#1E232A]/95 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => {
-            if (onLogoClick) {
-              soundEngine.playClick();
-              onLogoClick();
-            }
-          }}
-          className="text-left focus:outline-none"
-        >
-          <Logo size="sm" />
-        </button>
+        <div className="flex items-center gap-5">
+          <button
+            type="button"
+            onClick={() => {
+              if (onGoHome) {
+                soundEngine.playClick();
+                onGoHome();
+              }
+            }}
+            className="text-left focus:outline-none"
+          >
+            <Logo size="sm" />
+          </button>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+          <nav className="hidden md:flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onGoHome?.();
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                currentView === 'home'
+                  ? 'bg-[#262D37] text-white border border-[#343D4B]'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Home className="w-3.5 h-3.5 text-[#FF6B2B]" />
+              <span>Tracks</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onGoProfile?.();
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                currentView === 'profile'
+                  ? 'bg-[#262D37] text-white border border-[#343D4B]'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <LayoutDashboard className="w-3.5 h-3.5 text-[#14B8A6]" />
+              <span>My Dashboard</span>
+            </button>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-2.5">
           {/* Streak Pill */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono">
+          <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono">
             <Flame className="w-3.5 h-3.5 text-[#FF6B2B]" />
             <span className="text-white font-semibold">{streak}d</span>
           </div>
 
           {/* Level & XP Pill */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono">
+          <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono">
             <Trophy className="w-3.5 h-3.5 text-[#14B8A6]" />
             <span className="text-[#14B8A6] font-semibold">Lv.{level}</span>
-            <span className="text-slate-500">·</span>
-            <span className="inline-flex items-center gap-1 text-white font-semibold">
+            <span className="text-slate-500 hidden sm:inline">·</span>
+            <span className="hidden sm:inline-flex items-center gap-1 text-white font-semibold">
               <Zap className="w-3 h-3 text-[#FF6B2B]" />
               {xp} XP
             </span>
@@ -71,19 +114,36 @@ export default function Navbar({ onLogoClick = null }) {
             )}
           </button>
 
-          {/* User + Sign Out */}
-          <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#343D4B]">
-            <span className="text-xs font-medium text-slate-300 max-w-[140px] truncate">
+          {/* Clickable Profile Avatar + Name Pill */}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onGoProfile?.();
+            }}
+            className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-colors ${
+              currentView === 'profile'
+                ? 'bg-[#FF6B2B]/15 border-[#FF6B2B] text-white'
+                : 'bg-[#262D37] border-[#343D4B] text-slate-200 hover:border-[#14B8A6]'
+            }`}
+            title="Open My Profile & Dashboard"
+          >
+            <span className="w-5 h-5 rounded-md bg-[#FF6B2B] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+              {displayName[0]?.toUpperCase() || 'D'}
+            </span>
+            <span className="hidden sm:inline text-xs font-semibold max-w-[110px] truncate">
               {displayName}
             </span>
-          </div>
+          </button>
+
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-medium text-slate-300 hover:text-white hover:border-[#FF6B2B]/60 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-medium text-slate-300 hover:text-white hover:border-[#FF6B2B]/60 transition-colors"
+            title="Sign Out"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
+            <span className="hidden lg:inline">Sign Out</span>
           </button>
         </div>
       </div>

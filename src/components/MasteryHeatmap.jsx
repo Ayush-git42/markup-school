@@ -1,29 +1,38 @@
 import React from 'react';
-import { MODULES } from '../data/curriculum';
+import { TRACKS, ALL_TRACK_LESSONS } from '../data/tracks';
 import soundEngine from '../utils/soundEngine';
 
 /**
- * 48-tile Mastery Heatmap (8 modules × 6 challenges).
+ * Skill Mastery Heatmap grouped by HTML5 & CSS3 chapters.
  * Strictly zero-demo-data: every unpracticed tile renders Red until completed in Firestore.
  */
-export default function MasteryHeatmap({ completedChallenges = [], onSelectChallenge }) {
+export default function MasteryHeatmap({
+  completedChallenges = [],
+  onSelectLesson = null,
+}) {
   const completedSet = new Set(completedChallenges);
-  const masteredCount = completedSet.size;
+  const unlockedTracks = TRACKS.filter((t) => !t.locked);
+  const totalCount = ALL_TRACK_LESSONS.length;
+  const masteredCount = ALL_TRACK_LESSONS.filter((l) =>
+    completedSet.has(l.id)
+  ).length;
 
   return (
-    <section className="rounded-2xl bg-[#262D37] border border-[#343D4B] p-5 shadow-arcade space-y-4">
+    <section className="rounded-2xl bg-[#262D37] border border-[#343D4B] p-5 shadow-arcade space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-white">48-Skill Mastery Heatmap</h2>
+          <h2 className="text-sm font-bold text-white">
+            Skill Mastery Heatmap ({totalCount} Tags &amp; Properties)
+          </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Click any tile to launch its Micro-Concept &amp; sandbox drill.
+            Click any tile to jump directly to its theory &amp; sandbox drill.
           </p>
         </div>
 
         <div className="flex items-center gap-4 text-[11px] font-mono">
           <span className="inline-flex items-center gap-1.5 text-red-300">
             <span className="w-3 h-3 rounded bg-red-500/30 border border-red-500/60" />
-            Unpracticed ({48 - masteredCount})
+            Unpracticed ({totalCount - masteredCount})
           </span>
           <span className="inline-flex items-center gap-1.5 text-[#14B8A6]">
             <span className="w-3 h-3 rounded bg-[#14B8A6]/35 border border-[#14B8A6]" />
@@ -32,43 +41,61 @@ export default function MasteryHeatmap({ completedChallenges = [], onSelectChall
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-        {MODULES.map((mod) => (
-          <div
-            key={mod.id}
-            className="rounded-xl bg-[#1E232A] border border-[#343D4B] p-3 space-y-2.5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-mono font-bold text-slate-300 truncate">
-                M{mod.number}. {mod.title}
-              </span>
-              <span className="text-[10px] font-mono text-slate-400 shrink-0">
-                {mod.challenges.filter((c) => completedSet.has(c.id)).length}/6
-              </span>
-            </div>
+      <div className="space-y-4">
+        {unlockedTracks.map((track) => (
+          <div key={track.id} className="space-y-2.5">
+            <p
+              className="text-xs font-mono font-bold uppercase tracking-wider"
+              style={{ color: track.accent }}
+            >
+              {track.title} ({track.lessons.filter((l) => completedSet.has(l.id)).length}/
+              {track.lessons.length})
+            </p>
 
-            <div className="grid grid-cols-6 gap-1.5">
-              {mod.challenges.map((ch, idx) => {
-                const mastered = completedSet.has(ch.id);
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    title={`${ch.title} (${mastered ? 'Mastered' : 'Unpracticed'})`}
-                    onClick={() => {
-                      soundEngine.playClick();
-                      onSelectChallenge(ch);
-                    }}
-                    className={`h-8 rounded-lg border font-mono text-[10px] font-bold transition-transform hover:scale-105 ${
-                      mastered
-                        ? 'bg-[#14B8A6]/25 border-[#14B8A6] text-[#14B8A6]'
-                        : 'bg-red-500/15 border-red-500/40 text-red-300 hover:border-[#FF6B2B]'
-                    }`}
-                  >
-                    {ch.isBoss ? 'B' : idx + 1}
-                  </button>
-                );
-              })}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {track.chapters.map((ch) => (
+                <div
+                  key={ch.id}
+                  className="rounded-xl bg-[#1E232A] border border-[#343D4B] p-3 space-y-2"
+                >
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className="text-slate-300 font-semibold truncate">
+                      Ch.{ch.number} {ch.title}
+                    </span>
+                    <span className="text-slate-400">
+                      {ch.lessons.filter((l) => completedSet.has(l.id)).length}/
+                      {ch.lessons.length}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {ch.lessons.map((lesson) => {
+                      const mastered = completedSet.has(lesson.id);
+                      return (
+                        <button
+                          key={lesson.id}
+                          type="button"
+                          title={`${lesson.tagOrProperty} (${
+                            mastered ? 'Mastered' : 'Unpracticed'
+                          })`}
+                          onClick={() => {
+                            if (!onSelectLesson) return;
+                            soundEngine.playClick();
+                            onSelectLesson(lesson);
+                          }}
+                          className={`px-2 py-1 rounded-lg border font-mono text-[10px] font-bold transition-transform hover:scale-105 ${
+                            mastered
+                              ? 'bg-[#14B8A6]/25 border-[#14B8A6] text-[#14B8A6]'
+                              : 'bg-red-500/15 border-red-500/40 text-red-300 hover:border-[#FF6B2B]'
+                          }`}
+                        >
+                          {lesson.tagOrProperty}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         ))}

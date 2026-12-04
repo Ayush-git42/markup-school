@@ -10,6 +10,7 @@ export default defineConfig({
           firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
           motion: ['framer-motion'],
           genai: ['@google/genai'],
+          icons: ['lucide-react'],
         },
       },
     },

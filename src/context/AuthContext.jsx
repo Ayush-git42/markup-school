@@ -142,6 +142,26 @@ export function AuthProvider({ children }) {
     await sendPasswordResetEmail(auth, email.trim());
   };
 
+  const updateDisplayName = async (nextName) => {
+    requireConfigured();
+    if (!auth.currentUser) throw new Error('Not signed in.');
+    const trimmed = String(nextName || '').trim();
+    if (!trimmed) throw new Error('Nickname cannot be empty.');
+    if (trimmed.length > 32) throw new Error('Nickname must be 32 characters or fewer.');
+
+    await updateProfile(auth.currentUser, { displayName: trimmed });
+    const userRef = doc(db, 'users', auth.currentUser.uid);
+    await setDoc(
+      userRef,
+      {
+        displayName: trimmed,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+    return trimmed;
+  };
+
   const signOut = async () => {
     if (!auth) return;
     await firebaseSignOut(auth);
@@ -156,6 +176,7 @@ export function AuthProvider({ children }) {
     registerWithEmail,
     signInWithEmail,
     resetPassword,
+    updateDisplayName,
     signOut,
   };
 

@@ -18,7 +18,7 @@ export default function SandboxFrame({
 
   const runEvaluation = () => {
     if (!onEvaluate || !iframeRef.current) return;
-    const report = evaluateSandbox(iframeRef.current, validationRules, css);
+    const report = evaluateSandbox(iframeRef.current, validationRules, css, html);
     onEvaluate(report);
   };
 

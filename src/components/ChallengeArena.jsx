@@ -32,6 +32,8 @@ const MODE_LABELS = {
 
 export default function ChallengeArena({
   challenge,
+  initialStage = 'practice',
+  backLabel = 'Back',
   comboCount,
   onIncrementCombo,
   onResetCombo,
@@ -39,7 +41,7 @@ export default function ChallengeArena({
   onBack,
 }) {
   const { user, userProfile } = useAuth();
-  const [stage, setStage] = useState('concept'); // 'concept' | 'practice'
+  const [stage, setStage] = useState(initialStage); // 'concept' | 'practice'
   const [showConceptDrawer, setShowConceptDrawer] = useState(false);
   const [coachOpen, setCoachOpen] = useState(false);
   const [coachHighlight, setCoachHighlight] = useState(false);
@@ -189,7 +191,7 @@ export default function ChallengeArena({
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-medium text-slate-200 hover:border-slate-500 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Curriculum</span>
+            <span>{backLabel}</span>
           </button>
 
           <div>

@@ -58,7 +58,7 @@ function hasKeyframesRule(doc, name) {
 /**
  * Evaluates declarative validationRules against a rendered iframe's DOM & getComputedStyle().
  */
-export function evaluateSandbox(iframe, validationRules = [], rawCss = '') {
+export function evaluateSandbox(iframe, validationRules = [], rawCss = '', rawHtml = '') {
   const doc = iframe?.contentDocument;
   const win = iframe?.contentWindow;
 
@@ -97,6 +97,17 @@ export function evaluateSandbox(iframe, validationRules = [], rawCss = '') {
           label: rule.label,
           passed,
           actual: passed ? 'Matched' : 'Not found in CSS',
+        };
+      }
+
+      if (rule.type === 'htmlText') {
+        const regex = new RegExp(rule.pattern, rule.flags || 'i');
+        const passed = regex.test(rawHtml || '');
+        return {
+          id: rule.id,
+          label: rule.label,
+          passed,
+          actual: passed ? 'Matched in HTML' : 'Not found in HTML',
         };
       }
 
