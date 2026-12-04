@@ -17,16 +17,78 @@ export const html5Chapters4to6 = [
         title: '<ul> Bulleted & <ol> Numbered Lists',
         shortDesc: 'Groups related items as unordered bullets (<ul>) or ranked steps (<ol>).',
         theory: {
+          defaultDisplay: 'display: block (padding-left: 40px; margin: 1em 0)',
           whatIsIt:
-            'Use `<ul>` (unordered list) when item order does not matter (navigation links, shopping items) and `<ol>` (ordered list) when sequence matters (recipes, step-by-step instructions).',
+            '`<ul>` creates an unordered bulleted list for collections where order does not change meaning, while `<ol>` creates an ordered numbered list for step-by-step instructions or rankings.',
+          deepTheory: [
+            'By default, browsers apply display: block, margin: 1em 0, and padding-inline-start: 40px to both <ul> and <ol> so bullet markers or numbers sit cleanly indented.',
+            'Screen readers inspect list containers and announce the exact count ("list, 4 items") before reading the first item. That is why navigation bars, breadcrumbs, and feature checklists belong in <ul>/<li> rather than naked <div> tags—even when you strip bullets via list-style: none; padding: 0; in CSS!',
+            'For <ol>, you can customize numbering using start="5", reversed (countdown lists), or type="A" / type="I" for alphabetical or Roman numeral outlines.',
+          ],
+          keyTakeaways: [
+            'Use <ol> when sequence matters (recipes, steps, rankings); use <ul> otherwise.',
+            'Only <li> elements are valid direct children of <ul> or <ol>.',
+            'Navigation menus commonly strip bullets with list-style: none while preserving list semantics.',
+          ],
           analogy:
-            '`<ul>` is a grocery checklist; `<ol>` is a numbered race leaderboard.',
+            '<ul> is a grocery checklist; <ol> is a numbered race leaderboard where rank order matters.',
           explainerType: 'list-table',
           explainerProps: { mode: 'list-type' },
+          playgroundPresets: [
+            {
+              id: 'ol-steps',
+              label: '<ol> Numbered Steps',
+              note: 'Browsers auto-increment numbers even if you reorder <li> items.',
+              html: `<ol class="demo-box" style="margin:0;padding-left:28px">\n  <li>Read Theory</li>\n  <li>Test Playground</li>\n  <li>Solve Challenge</li>\n</ol>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'ul-nav',
+              label: '<ul> Styled as Nav Row',
+              note: 'list-style: none + display: flex turns a semantic list into a horizontal menu.',
+              html: `<ul class="nav-ul">\n  <li>Home</li>\n  <li>HTML5</li>\n  <li>CSS3</li>\n</ul>`,
+              css: `.nav-ul { list-style: none; margin: 0; padding: 12px 16px; display: flex; gap: 14px; background: #262d37; border-radius: 10px; color: #14b8a6; font-weight: 700; font-family: system-ui, sans-serif; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Ordered & Unordered Lists',
+              description: 'Compare default bulleted <ul> and numbered <ol>.',
+              html: `<div class="demo-box">\n  <ol style="margin:0;padding-left:20px">\n    <li>Learn tag</li>\n    <li>Practice in sandbox</li>\n  </ol>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Custom Start & Reversed Countdown',
+              description: 'Using start and reversed attributes on <ol>.',
+              html: `<ol class="demo-box" reversed start="3" style="margin:0;padding-left:28px">\n  <li>Ignition</li>\n  <li>Liftoff</li>\n  <li>Orbit!</li>\n</ol>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Horizontal Flex Navigation List',
+              description: 'Stripping bullets cleanly while keeping screen-reader list semantics.',
+              html: `<ul class="pills">\n  <li>Semantic</li>\n  <li>Flexbox</li>\n  <li>Grid</li>\n</ul>`,
+              css: `.pills { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }\n.pills li { background: #262d37; border: 1px solid #343d4b; padding: 6px 12px; border-radius: 999px; color: #ff6b2b; font-size: 12px; font-weight: 700; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never place <div> or <p> directly inside <ul>—nest them inside <li> instead.',
+              html: `<!-- ✅ Direct children of <ul>/<ol> must always be <li> -->\n<ul class="demo-box" style="margin:0;padding-left:26px">\n  <li><strong>Step 1:</strong> Semantic markup</li>\n  <li><strong>Step 2:</strong> Clean CSS</li>\n</ul>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'start (on <ol>)', values: 'Integer', defaultVal: '1', description: 'Starting number for the ordered list.' },
+            { name: 'reversed (on <ol>)', values: 'Boolean', defaultVal: 'Off', description: 'Counts list numbers downward.' },
+            { name: 'type (on <ol>)', values: '1 | a | A | i | I', defaultVal: '1', description: 'Marker style (digits, letters, or Roman numerals).' },
+          ],
           attributesTable: [
             { name: '<ul>', description: 'Unordered bulleted list.', example: '<ul><li>HTML</li></ul>' },
             { name: '<ol start="5">', description: 'Ordered numbered list with optional start index.', example: '<ol start="5"><li>Step 5</li></ol>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Note for Safari VoiceOver: removing bullets with list-style: none can suppress list announcements unless you keep role="list" on <ul> when styling nav menus.',
+          },
           codeExample: {
             html: `<div class="demo-box">\n  <ol style="margin:0;padding-left:20px">\n    <li>Learn tag</li>\n    <li>Practice in sandbox</li>\n  </ol>\n</div>`,
             css: baseCardCss,
@@ -68,15 +130,75 @@ export const html5Chapters4to6 = [
         title: '<li> List Item Rows',
         shortDesc: 'Represents every individual entry inside <ul>, <ol>, or <menu>.',
         theory: {
+          defaultDisplay: 'display: list-item',
           whatIsIt:
-            '`<li>` stands for List Item. Screen readers count every `<li>` inside `<ul>` or `<ol>` and announce "list of 3 items" so users know how long a menu or list is.',
+            '`<li>` stands for List Item and represents each individual entry inside `<ul>`, `<ol>`, or `<menu>`.',
+          deepTheory: [
+            'Browsers render <li> with a special display: list-item value, which behaves like a block element AND generates a ::marker pseudo-element (the bullet dot or number) outside its content box.',
+            'Because <li> is a full block-like container, you CAN safely place rich content inside an <li>—such as <a> links, headings, badges, or even a nested sub-<ul>/<ol> for multi-level menus!',
+            'Inside an <ol>, individual <li> elements accept a value="10" attribute to jump the numbering sequence manually when needed.',
+          ],
+          keyTakeaways: [
+            'Must always be nested directly inside <ul>, <ol>, or <menu>.',
+            'Uses display: list-item to render the ::marker bullet or digit.',
+            'Supports rich nested content including links, cards, and nested sub-lists.',
+          ],
           analogy:
-            'If `<ul>` is a bulleted folder, each `<li>` is one card tucked inside it.',
+            'If <ul> is a filing folder, each <li> is one index card tucked cleanly inside it.',
           explainerType: 'list-table',
           explainerProps: { mode: 'li' },
+          playgroundPresets: [
+            {
+              id: 'rich-li',
+              label: 'Nested Sub-List inside <li>',
+              note: 'Sub-lists belong INSIDE the parent <li>, not between two <li> tags.',
+              html: `<ul class="demo-box" style="margin:0;padding-left:24px">\n  <li>HTML5\n    <ul style="padding-left:18px;color:#14b8a6">\n      <li>&lt;header&gt;</li>\n      <li>&lt;main&gt;</li>\n    </ul>\n  </li>\n  <li>CSS3</li>\n</ul>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'marker',
+              label: 'Custom ::marker Color',
+              note: 'Modern CSS styles bullet colors directly via li::marker.',
+              html: `<ul class="styled-li">\n  <li>Orange marker</li>\n  <li>Clean spacing</li>\n</ul>`,
+              css: `.styled-li { background: #262d37; padding: 12px 28px; border-radius: 10px; color: #f1f5f9; margin: 0; } .styled-li li::marker { color: #ff6b2b; font-weight: 800; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic List Items',
+              description: 'Clean bulleted items inside <ul>.',
+              html: `<ul class="demo-box" style="padding-left:28px;margin:0">\n  <li>HTML5</li>\n  <li>CSS3</li>\n</ul>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Nested Sub-Menu',
+              description: 'Valid nesting puts the inner <ul> inside the parent <li>.',
+              html: `<ul class="demo-box" style="padding-left:24px;margin:0">\n  <li>Layout\n    <ul><li>Flexbox</li><li>Grid</li></ul>\n  </li>\n</ul>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Styling ::marker Pseudo-Element',
+              description: 'Tint bullets or numbers with CSS li::marker.',
+              html: `<ol class="custom-markers">\n  <li>Parse HTML</li>\n  <li>Compute CSS</li>\n</ol>`,
+              css: `.custom-markers { background: #262d37; padding: 12px 30px; border-radius: 10px; color: #e2e8f0; margin: 0; }\n.custom-markers li::marker { color: #14b8a6; font-weight: 900; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never place <span> or <a> directly under <ul>—always wrap each item in <li>.',
+              html: `<!-- ✅ Every nav item wrapped in <li> -->\n<ul class="demo-box" style="margin:0;padding-left:26px">\n  <li><a href="#a" style="color:#14b8a6">Home</a></li>\n  <li><a href="#b" style="color:#ff6b2b">Tracks</a></li>\n</ul>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'value (inside <ol>)', values: 'Integer', defaultVal: 'Auto-increment', description: 'Overrides the numeric value of an <ol> item.' },
+          ],
           attributesTable: [
             { name: '<li>...</li>', description: 'Valid direct child of <ul>, <ol>, or <menu>.', example: '<li>Flexbox</li>' },
           ],
+          browserSupport: {
+            support: 'All browsers (::marker supported in 95%+ browsers)',
+            proTip: 'Remember: putting <ul> directly inside <ul> is invalid HTML—a nested sub-list must sit inside an <li>!',
+          },
           codeExample: {
             html: `<ul class="demo-box" style="padding-left:28px;margin:0">\n  <li>HTML5</li>\n  <li>CSS3</li>\n</ul>`,
             css: baseCardCss,
@@ -118,15 +240,76 @@ export const html5Chapters4to6 = [
         title: '<table> Tabular Data Grid',
         shortDesc: 'Displays structured rows and columns (like leaderboards or pricing).',
         theory: {
+          defaultDisplay: 'display: table (border-collapse: separate)',
           whatIsIt:
-            '`<table>` organizes two-dimensional data into rows (`<tr>`) and cells (`<th>`/`<td>`). Modern CSS handles page layouts via Grid/Flex—reserve `<table>` strictly for real tabular data.',
+            '`<table>` renders structured, two-dimensional tabular data (leaderboards, schedules, comparison matrices) organized into rows and cells.',
+          deepTheory: [
+            'Historically in the 1990s, developers abused <table> for whole-page layouts. Today, CSS Grid and Flexbox handle layouts cleanly, while <table> is reserved strictly for genuine row-and-column data so screen readers can announce row and column coordinates accurately.',
+            'A well-structured table separates its header group (<thead>), body rows (<tbody>), and optional summary row (<tfoot>), plus an optional <caption> title describing what the table represents.',
+            'By default, browsers set border-collapse: separate with a 2px border-spacing gap between cell borders. Adding border-collapse: collapse; in CSS merges cell borders into crisp single hairlines.',
+          ],
+          keyTakeaways: [
+            'Use <table> only for real tabular data—use CSS Grid/Flexbox for page layouts.',
+            'Group header rows in <thead> and data rows in <tbody>.',
+            'Add border-collapse: collapse; width: 100%; in CSS for clean modern tables.',
+          ],
           analogy:
-            'Think of `<table>` as a spreadsheet embedded directly into your webpage.',
+            'Think of <table> as a spreadsheet embedded directly into your webpage.',
           explainerType: 'list-table',
           explainerProps: { mode: 'table' },
+          playgroundPresets: [
+            {
+              id: 'collapsed',
+              label: 'border-collapse: collapse',
+              note: 'Clean single-line dark slate borders across cells.',
+              html: `<table class="tbl">\n  <thead><tr><th>Tag</th><th>Role</th></tr></thead>\n  <tbody><tr><td>&lt;table&gt;</td><td>Data Grid</td></tr></tbody>\n</table>`,
+              css: `.tbl { width: 100%; border-collapse: collapse; background: #262d37; color: #f1f5f9; font-family: system-ui, sans-serif; font-size: 13px; } th, td { border: 1px solid #343d4b; padding: 8px 12px; text-align: left; } th { color: #14b8a6; }`,
+            },
+            {
+              id: 'striped',
+              label: 'Zebra-Striped Rows',
+              note: 'tbody tr:nth-child(even) improves scannability across wide tables.',
+              html: `<table class="tbl">\n  <thead><tr><th>Player</th><th>XP</th></tr></thead>\n  <tbody><tr><td>Aria</td><td>450</td></tr><tr><td>Dev</td><td>320</td></tr></tbody>\n</table>`,
+              css: `.tbl { width: 100%; border-collapse: collapse; background: #262d37; color: #f1f5f9; font-size: 13px; } th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #343d4b; } tbody tr:nth-child(even) { background: #1e232a; } th { color: #ff6b2b; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Table with thead & tbody',
+              description: 'Semantic separation of table header and data body.',
+              html: `<table class="demo-box" style="width:100%;border-collapse:collapse">\n  <thead><tr><th align="left">Tag</th><th align="left">Role</th></tr></thead>\n  <tbody><tr><td>&lt;p&gt;</td><td>Paragraph</td></tr></tbody>\n</table>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Accessible <caption> Title',
+              description: '<caption> labels the table directly for screen readers and users.',
+              html: `<table class="cap-tbl">\n  <caption style="color:#14b8a6;font-weight:700;margin-bottom:6px">Module Progress</caption>\n  <thead><tr><th>Module</th><th>Drills</th></tr></thead>\n  <tbody><tr><td>HTML5</td><td>29</td></tr></tbody>\n</table>`,
+              css: `.cap-tbl { width: 100%; border-collapse: collapse; background: #262d37; color: #f1f5f9; } th, td { border: 1px solid #343d4b; padding: 6px 10px; text-align: left; }`,
+            },
+            {
+              title: '3. Responsive Horizontal Scroll Wrapper',
+              description: 'Prevent wide tables from breaking mobile viewports using overflow-x: auto.',
+              html: `<div style="overflow-x:auto"><table class="cap-tbl"><thead><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr></thead><tbody><tr><td>A</td><td>B</td><td>C</td></tr></tbody></table></div>`,
+              css: `.cap-tbl { width: 100%; border-collapse: collapse; background: #262d37; color: #f1f5f9; } th, td { border: 1px solid #343d4b; padding: 6px 10px; text-align: left; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never build page layouts with <table>—use CSS Grid or Flexbox.',
+              html: `<!-- ✅ Use <table> strictly for row/column datasets -->\n<table class="demo-box" style="width:100%"><thead><tr><th align="left">Property</th><th align="left">Value</th></tr></thead><tbody><tr><td>display</td><td>grid</td></tr></tbody></table>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: '<thead> / <tbody> / <tfoot>', values: 'Section groups', defaultVal: 'Auto tbody', description: 'Semantic row groups for headers, body data, and totals.' },
+            { name: '<caption>', values: 'First child of <table>', defaultVal: 'None', description: 'Accessible title describing the dataset.' },
+          ],
           attributesTable: [
             { name: '<thead> / <tbody>', description: 'Separates column headers from scrollable data rows.', example: '<table><thead>...</thead><tbody>...</tbody></table>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 3.2+ / HTML5)',
+            proTip: 'Wrapping a wide <table> inside <div style="overflow-x: auto"> prevents mobile pages from overflowing horizontally.',
+          },
           codeExample: {
             html: `<table class="demo-box" style="width:100%;border-collapse:collapse">\n  <thead><tr><th align="left">Tag</th><th align="left">Role</th></tr></thead>\n  <tbody><tr><td>&lt;p&gt;</td><td>Paragraph</td></tr></tbody>\n</table>`,
             css: baseCardCss,
@@ -179,17 +362,70 @@ export const html5Chapters4to6 = [
         title: '<tr> Table Rows',
         shortDesc: 'Defines each horizontal row of cells inside a <table>.',
         theory: {
+          defaultDisplay: 'display: table-row',
           whatIsIt:
-            '`<tr>` stands for Table Row. Every row in a table—whether it contains header cells (`<th>`) or data cells (`<td>`)—must be wrapped in `<tr>`.',
+            '`<tr>` (Table Row) defines a single horizontal row of `<th>` or `<td>` cells inside a table.',
+          deepTheory: [
+            'Every cell inside a <table> must sit inside a <tr> element—whether it belongs to <thead>, <tbody>, or <tfoot>. Browsers compute column widths across all <tr> elements so cells vertically align automatically.',
+            'If one <tr> has fewer cells than other rows (for example, when a cell spans two columns using colspan="2"), keep total column counts consistent across every <tr> to prevent ragged edges.',
+            'Note that tr elements do not accept CSS margin or padding directly; apply spacing and hover backgrounds to the child td/th cells or set tr:hover td { background: ... }.',
+          ],
+          keyTakeaways: [
+            'Each horizontal row in a table requires its own <tr>...</tr>.',
+            'Keep total column counts balanced across all rows (accounting for colspan).',
+            'Style row hovers via tr:hover td since <tr> ignores padding/margins.',
+          ],
           analogy:
-            'Each `<tr>` is one horizontal shelf holding cells side-by-side.',
+            'Each <tr> is one horizontal shelf holding cells side-by-side in alignment.',
           explainerType: 'list-table',
           explainerProps: { mode: 'tr' },
+          playgroundPresets: [
+            {
+              id: 'hover-row',
+              label: 'Interactive Row Hover',
+              note: 'Hover any row to highlight all cells in that <tr>.',
+              html: `<table class="rtbl">\n  <tr><th>Track</th><th>Lessons</th></tr>\n  <tr><td>HTML5</td><td>29</td></tr>\n  <tr><td>CSS3</td><td>25</td></tr>\n</table>`,
+              css: `.rtbl { width: 100%; border-collapse: collapse; background: #262d37; color: #f1f5f9; font-size: 13px; } th, td { border: 1px solid #343d4b; padding: 8px 12px; text-align: left; } tr:hover td { background: rgba(20, 184, 166, 0.15); }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Two-Row Table',
+              description: 'Header <tr> followed by a data <tr>.',
+              html: `<table class="demo-box" style="width:100%">\n  <tr><th align="left">Track</th><th align="left">Status</th></tr>\n  <tr><td>HTML5</td><td>Unlocked</td></tr>\n</table>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Multi-Row Leaderboard',
+              description: 'Multiple sibling <tr> rows aligned automatically by column.',
+              html: `<table class="demo-box" style="width:100%;border-collapse:collapse">\n  <tr><th align="left">Rank</th><th align="left">Player</th></tr>\n  <tr><td>#1</td><td>Aria</td></tr>\n  <tr><td>#2</td><td>Ayush</td></tr>\n</table>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Hover Highlight on Table Rows',
+              description: 'Targeting tr:hover td for crisp interactive feedback.',
+              html: `<table class="hover-tbl"><tr><th>Tag</th><th>Type</th></tr><tr><td>&lt;tr&gt;</td><td>Row</td></tr><tr><td>&lt;td&gt;</td><td>Cell</td></tr></table>`,
+              css: `.hover-tbl { width: 100%; border-collapse: collapse; background: #262d37; color: white; } th, td { padding: 8px; border: 1px solid #343d4b; text-align: left; } tr:hover td { background: #1e232a; color: #14b8a6; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never place <td> directly inside <table> without a wrapping <tr>.',
+              html: `<!-- ✅ Every <td>/<th> belongs inside <tr> -->\n<table class="demo-box" style="width:100%"><tr><td>Row 1 Cell A</td><td>Row 1 Cell B</td></tr></table>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'Default display', values: 'table-row', defaultVal: 'table-row', description: 'Aligns child cells horizontally; style padding on td/th instead.' },
+          ],
           attributesTable: [
             { name: '<tr>...</tr>', description: 'Groups one horizontal row of <th> or <td> cells.', example: '<tr><td>CSS3</td><td>24</td></tr>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 3.2+ / HTML5)',
+            proTip: 'Use tbody tr:hover td { background: ... } so hovering the header row does not highlight column titles.',
+          },
           codeExample: {
-            html: `<table class="demo-box" style="width:100%">\n  <tr><th>Track</th><th>Status</th></tr>\n  <tr><td>HTML5</td><td>Unlocked</td></tr>\n</table>`,
+            html: `<table class="demo-box" style="width:100%">\n  <tr><th align="left">Track</th><th align="left">Status</th></tr>\n  <tr><td>HTML5</td><td>Unlocked</td></tr>\n</table>`,
             css: baseCardCss,
           },
         },
@@ -228,16 +464,77 @@ export const html5Chapters4to6 = [
         title: '<th> Headers vs. <td> Data Cells',
         shortDesc: 'Distinguishes bold semantic column headers (<th>) from regular data (<td>).',
         theory: {
+          defaultDisplay: 'display: table-cell (<th> bold + centered)',
           whatIsIt:
-            '`<th>` (table header) labels a column or row and renders bold/centered by default; `<td>` (table data) holds individual cell values. Adding `scope="col"` helps screen readers link values to headers.',
+            '`<th>` defines a semantic table header cell (column or row title), whereas `<td>` defines a regular table data cell.',
+          deepTheory: [
+            'By default, browsers render <th> text bold and centered, while <td> text is normal weight and left-aligned (most CSS resets set th { text-align: left; } for cleaner alignment with data below).',
+            'Adding scope="col" on column headers or scope="row" on row headers helps screen readers read each cell paired with its exact header name (e.g., "Status: Mastered").',
+            'Both <th> and <td> support colspan="2" (merge horizontally across columns) and rowspan="2" (merge vertically across rows) for summary banners or grouped datasets.',
+          ],
+          keyTakeaways: [
+            'Always use <th> (not <td><strong>) for column and row headers.',
+            'Add scope="col" or scope="row" so assistive tech pairs values to headers.',
+            'Use colspan / rowspan to span cells across multiple columns or rows.',
+          ],
           analogy:
-            '`<th>` is the column title at the top of a gradebook; `<td>` is each student score below it.',
+            '<th> is the column label printed at the top of a gradebook; <td> is each individual score below it.',
           explainerType: 'list-table',
           explainerProps: { mode: 'td-th' },
+          playgroundPresets: [
+            {
+              id: 'scope-col',
+              label: '<th scope="col">',
+              note: 'Screen readers announce "Skill: Flexbox, Status: Mastered".',
+              html: `<table class="ctbl">\n  <tr><th scope="col">Skill</th><th scope="col">Status</th></tr>\n  <tr><td>Flexbox</td><td>Mastered</td></tr>\n</table>`,
+              css: `.ctbl { width: 100%; border-collapse: collapse; background: #262d37; color: #f1f5f9; font-size: 13px; } th, td { border: 1px solid #343d4b; padding: 8px 10px; text-align: left; } th { color: #14b8a6; }`,
+            },
+            {
+              id: 'colspan',
+              label: 'colspan="2" Summary',
+              note: 'Merges two columns cleanly into one summary cell.',
+              html: `<table class="ctbl">\n  <tr><th scope="col">Item</th><th scope="col">XP</th></tr>\n  <tr><td>Boss Mode</td><td>250</td></tr>\n  <tr><td colspan="2" style="color:#ff6b2b;font-weight:700">Total Across 2 Columns: 250 XP</td></tr>\n</table>`,
+              css: `.ctbl { width: 100%; border-collapse: collapse; background: #262d37; color: #f1f5f9; font-size: 13px; } th, td { border: 1px solid #343d4b; padding: 8px 10px; text-align: left; } th { color: #14b8a6; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Header + Data Cells',
+              description: 'Column titles in <th> paired with <td> values.',
+              html: `<table class="demo-box" style="width:100%">\n  <tr><th scope="col" align="left">Tag</th><th scope="col" align="left">Type</th></tr>\n  <tr><td>&lt;th&gt;</td><td>Header</td></tr>\n</table>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Merging Columns with colspan',
+              description: 'Stretches a footer or banner cell across multiple columns.',
+              html: `<table class="demo-box" style="width:100%;border-collapse:collapse">\n  <tr><th colspan="2" align="left" style="color:#ff6b2b">Arcade Summary</th></tr>\n  <tr><td>HTML5</td><td>100%</td></tr>\n</table>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Row Headers with scope="row"',
+              description: 'Labeling horizontal rows as well as columns.',
+              html: `<table class="demo-box" style="width:100%">\n  <tr><th></th><th scope="col" align="left">HTML5</th><th scope="col" align="left">CSS3</th></tr>\n  <tr><th scope="row" align="left">Lessons</th><td>29</td><td>25</td></tr>\n</table>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Do not fake headers using <td><strong>—use <th>.',
+              html: `<!-- ✅ Semantic <th> cells -->\n<table class="demo-box" style="width:100%"><tr><th scope="col" align="left">Skill</th></tr><tr><td>Grid</td></tr></table>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'scope (on <th>)', values: 'col | row | colgroup | rowgroup', defaultVal: 'Auto', description: 'Tells assistive tech which direction the header applies to.' },
+            { name: 'colspan / rowspan', values: 'Positive integer', defaultVal: '1', description: 'Spans a cell across multiple columns or rows.' },
+          ],
           attributesTable: [
             { name: '<th scope="col">', description: 'Header cell for a column.', example: '<th scope="col">Property</th>' },
             { name: '<td>', description: 'Standard data cell.', example: '<td>box-sizing</td>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 3.2+ / HTML5)',
+            proTip: 'Set th { text-align: left; } in CSS so left-aligned numbers/text beneath column headers line up crisply.',
+          },
           codeExample: {
             html: `<table class="demo-box" style="width:100%">\n  <tr><th scope="col">Tag</th><th scope="col">Type</th></tr>\n  <tr><td>&lt;th&gt;</td><td>Header</td></tr>\n</table>`,
             css: baseCardCss,
@@ -288,16 +585,78 @@ export const html5Chapters4to6 = [
         title: '<form> Submission Wrapper',
         shortDesc: 'Groups user inputs, handles Enter-key submit, and runs HTML5 validation.',
         theory: {
+          defaultDisplay: 'display: block',
           whatIsIt:
-            'The `<form>` tag wraps inputs and buttons into a single submittable unit. It enables native Enter-key submission, HTML5 constraint checking, and `novalidate` when JS validates manually.',
+            'The `<form>` element is a semantic container that groups interactive controls (`<input>`, `<select>`, `<button>`) into one submittable dataset.',
+          deepTheory: [
+            'Wrapping controls inside <form> unlocks critical browser behaviors automatically: pressing Enter inside a text input submits the form, native HTML5 constraint checks (`required`, `type="email"`, `pattern`) run before submission, and screen readers announce it as a form landmark.',
+            'Traditional multi-page forms send data to an `action` URL using `method="GET"` (search filters) or `method="POST"` (login/payments). Modern React/SPA apps handle submission in JavaScript (`onSubmit`) and often add `novalidate` if they display custom React error banners instead of native browser tooltips.',
+            'Never nest a `<form>` inside another `<form>`—HTML prohibits nested forms and strips the inner tag.',
+          ],
+          keyTakeaways: [
+            'Always wrap inputs & submit buttons inside <form> for Enter-key and validation support.',
+            'Use GET for non-sensitive search queries and POST for mutations/credentials.',
+            'Add novalidate only when rendering custom JS validation UI.',
+          ],
           analogy:
-            'Think of `<form>` as the sealed envelope holding all your filled fields until you hit Send.',
+            'Think of <form> as the sealed envelope holding all your filled fields until you press Send.',
           explainerType: 'form-widget',
           explainerProps: { mode: 'form' },
-          attributesTable: [
-            { name: 'action / method', description: 'Endpoint URL and HTTP method (GET/POST) for standard submissions.', example: '<form action="/signup" method="POST">' },
-            { name: 'novalidate', description: 'Disables browser tooltip bubbles when using custom UI validation.', example: '<form novalidate>' },
+          playgroundPresets: [
+            {
+              id: 'native-form',
+              label: 'Native HTML5 Validation',
+              note: 'Try clicking Submit empty to trigger built-in browser validation.',
+              html: `<form class="fbox" onsubmit="return false">\n  <input type="email" required placeholder="player@arcade.dev" />\n  <button type="submit">Join Arena</button>\n</form>`,
+              css: `.fbox { display: grid; gap: 8px; background: #262d37; padding: 14px; border-radius: 10px; } input { padding: 8px; border-radius: 6px; border: 1px solid #343d4b; background: #1e232a; color: white; } button { padding: 8px; border-radius: 6px; border: 0; background: #ff6b2b; color: white; font-weight: 700; }`,
+            },
+            {
+              id: 'novalidate-form',
+              label: 'novalidate (Custom UI)',
+              note: 'Suppresses browser popups while keeping semantic attributes for CSS :invalid.',
+              html: `<form class="fbox" novalidate onsubmit="return false">\n  <input type="email" required placeholder="Handled in JS..." />\n  <button type="submit">Submit Custom</button>\n</form>`,
+              css: `.fbox { display: grid; gap: 8px; background: #262d37; padding: 14px; border-radius: 10px; } input { padding: 8px; border-radius: 6px; border: 1px solid #14b8a6; background: #1e232a; color: white; } button { padding: 8px; border-radius: 6px; border: 0; background: #14b8a6; color: #0f172a; font-weight: 800; }`,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic Submit Form',
+              description: 'Email constraint + submit button inside <form>.',
+              html: `<form class="demo-box" style="display:grid;gap:8px">\n  <input type="email" required placeholder="you@arcade.dev" />\n  <button type="submit">Submit</button>\n</form>`,
+              css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; border: 1px solid #343d4b; background: #1e232a; color: white; }\nbutton { padding: 8px; border-radius: 6px; border: 0; background: #ff6b2b; color: white; font-weight: 700; }`,
+            },
+            {
+              title: '2. Search Form Using method="GET"',
+              description: 'GET appends ?q=... to the URL so search results are bookmarkable.',
+              html: `<form action="/search" method="GET" class="demo-box" style="display:flex;gap:8px">\n  <input type="search" name="q" placeholder="Search CSS properties..." style="flex:1" />\n  <button type="submit">Search</button>\n</form>`,
+              css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; border: 1px solid #343d4b; background: #1e232a; color: white; }\nbutton { padding: 8px 14px; border-radius: 6px; border: 0; background: #14b8a6; color: #0f172a; font-weight: 800; }`,
+            },
+            {
+              title: '3. Custom JS Form with novalidate',
+              description: 'Allows React/JS to show custom styled inline errors cleanly.',
+              html: `<form novalidate class="demo-box" style="display:grid;gap:8px">\n  <input type="email" required placeholder="Custom validated email" />\n  <button type="submit">Verify</button>\n</form>`,
+              css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; border: 1px solid #343d4b; background: #1e232a; color: white; }\nbutton { padding: 8px; border-radius: 6px; border: 0; background: #ff6b2b; color: white; font-weight: 700; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never wrap inputs in a plain <div> instead of <form>.',
+              html: `<!-- ✅ Real <form> enables Enter-key submission -->\n<form class="demo-box"><input type="text" placeholder="Press Enter to submit" style="padding:7px;background:#1e232a;border:1px solid #343d4b;color:white;border-radius:6px" /></form>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'action', values: 'URL path', defaultVal: 'Current URL', description: 'Server endpoint receiving standard form submissions.' },
+            { name: 'method', values: 'get | post', defaultVal: 'get', description: 'HTTP verb used when submitting.' },
+            { name: 'novalidate', values: 'Boolean', defaultVal: 'Off', description: 'Skips native browser popups for custom JS validation.' },
+          ],
+          attributesTable: [
+            { name: 'action / method', description: 'Endpoint URL and HTTP method (GET/POST).', example: '<form action="/signup" method="POST">' },
+            { name: 'novalidate', description: 'Disables browser tooltip bubbles for custom validation.', example: '<form novalidate>' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Remember that inputs only include their value in a standard FormData payload if they have a `name="..."` attribute!',
+          },
           codeExample: {
             html: `<form class="demo-box" style="display:grid;gap:8px">\n  <input type="email" required placeholder="you@arcade.dev" />\n  <button type="submit">Submit</button>\n</form>`,
             css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; border: 1px solid #343d4b; background: #1e232a; color: white; }\nbutton { padding: 8px; border-radius: 6px; border: 0; background: #ff6b2b; color: white; font-weight: 700; }`,
@@ -339,17 +698,80 @@ export const html5Chapters4to6 = [
         title: '<input> Types & Validation Attributes',
         shortDesc: 'Collects text, emails, passwords, numbers, and checkboxes with native checks.',
         theory: {
+          defaultDisplay: 'display: inline-block (void element)',
           whatIsIt:
-            '`<input>` is the Swiss Army knife of forms. Switching `type` (`email`, `number`, `password`, `checkbox`) changes both the mobile keyboard and built-in validation rules (`required`, `min`, `max`, `pattern`).',
+            '`<input>` is the most versatile void tag in HTML—changing its `type` attribute transforms it into an email field, password box, number stepper, date picker, range slider, or checkbox.',
+          deepTheory: [
+            'Picking the exact semantic `type` gives you two huge wins for free: mobile devices pop up the tailored virtual keyboard (`@` key for `email`, numeric keypad for `number`/`tel`), and browsers enforce built-in format validation automatically.',
+            'HTML5 constraint attributes (`required`, `min`, `max`, `step`, `minlength`, `pattern`) pair seamlessly with CSS `:valid` and `:invalid` pseudo-classes so you can highlight valid/invalid fields without writing regex JavaScript.',
+            'Adding `autocomplete` tokens ("email", "new-password", "current-password") guides browsers and password managers to autofill or generate strong credentials accurately.',
+          ],
+          keyTakeaways: [
+            'Void element: never write </input>.',
+            'Choose specific types (email, number, date, range) instead of plain type="text".',
+            'Use autocomplete="new-password" on signup forms and pattern for custom regex rules.',
+          ],
           analogy:
-            'Choosing `type="email"` or `type="number"` is like swapping a regular slot for a coin-only slot that rejects paper.',
+            'Choosing type="email" or type="number" is like swapping a generic mail slot for a coin-only slot that rejects paper automatically.',
           explainerType: 'form-widget',
           explainerProps: { mode: 'input' },
+          playgroundPresets: [
+            {
+              id: 'email-type',
+              label: 'type="email" + required',
+              note: 'Shows green border automatically via CSS :valid when an email is entered.',
+              html: `<form class="demo-box"><input type="email" required value="ayush@arcade.dev" /></form>`,
+              css: `${baseCardCss} input { padding: 8px 10px; border-radius: 6px; border: 2px solid #343d4b; background: #1e232a; color: white; width: 100%; box-sizing: border-box; } input:valid { border-color: #14b8a6; }`,
+            },
+            {
+              id: 'date-range',
+              label: 'type="date" & type="range"',
+              note: 'Native browser date calendar and slider controls with zero JS libraries.',
+              html: `<div class="demo-box" style="display:grid;gap:8px"><input type="date" /><input type="range" min="0" max="100" value="65" /></div>`,
+              css: `${baseCardCss} input[type="date"] { padding: 6px; border-radius: 6px; background: #1e232a; color: white; border: 1px solid #343d4b; } input[type="range"] { accent-color: #ff6b2b; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Email & Numeric Bounds',
+              description: 'Native email format + numeric min/max stepper.',
+              html: `<form class="demo-box" style="display:grid;gap:8px">\n  <input type="email" required autocomplete="email" placeholder="player@arcade.dev" />\n  <input type="number" min="1" max="99" value="5" />\n</form>`,
+              css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; background: #1e232a; border: 1px solid #343d4b; color: white; }`,
+            },
+            {
+              title: '2. Regex Pattern Validation',
+              description: 'Enforcing a 4–10 character alphanumeric handle with helpful title.',
+              html: `<form class="demo-box">\n  <input type="text" pattern="[A-Za-z0-9]{4,10}" title="4-10 letters or numbers" required value="Ayush42" />\n</form>`,
+              css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; background: #1e232a; border: 2px solid #14b8a6; color: white; }`,
+            },
+            {
+              title: '3. Checkbox & Range Slider',
+              description: 'Styling native checkboxes and sliders with CSS accent-color.',
+              html: `<div class="demo-box" style="display:flex;align-items:center;gap:14px">\n  <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" checked /> SFX On</label>\n  <input type="range" min="0" max="100" value="80" />\n</div>`,
+              css: `${baseCardCss}\ninput { accent-color: #ff6b2b; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Do not wrap pattern regex in /slashes/—HTML5 anchors ^(?:...)$ automatically.',
+              html: `<!-- ✅ Clean pattern without /slashes/ or ^$ -->\n<form class="demo-box"><input type="text" pattern="[0-9]{4}" placeholder="4-digit PIN" style="padding:7px;background:#1e232a;border:1px solid #343d4b;color:white;border-radius:6px" /></form>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'type', values: 'text | email | password | number | date | range | checkbox', defaultVal: 'text', description: 'Defines widget UI, mobile keyboard, and validation rules.' },
+            { name: 'required', values: 'Boolean', defaultVal: 'Off', description: 'Blocks form submission if empty.' },
+            { name: 'pattern', values: 'Regex string', defaultVal: 'None', description: 'Whole-string regex validation for text inputs.' },
+            { name: 'autocomplete', values: 'email | new-password | current-password', defaultVal: 'on', description: 'Guides password managers and browser autofill.' },
+          ],
           attributesTable: [
             { name: 'type', description: 'text, email, password, number, checkbox, date, range.', example: '<input type="email" />' },
-            { name: 'required / pattern', description: 'Prevents empty submission or enforces regex format.', example: '<input required pattern="[A-Za-z0-9]{4,10}" />' },
+            { name: 'required / pattern', description: 'Prevents empty submission or enforces regex.', example: '<input required pattern="[A-Za-z0-9]{4,10}" />' },
             { name: 'min / max / step', description: 'Sets numeric boundaries on number/range inputs.', example: '<input type="number" min="1" max="10" />' },
           ],
+          browserSupport: {
+            support: 'All modern browsers (accent-color supported in 95%+ browsers)',
+            proTip: 'Use CSS `accent-color: #FF6B2B;` on checkboxes, radios, and range sliders to theme native browser controls in one line!',
+          },
           codeExample: {
             html: `<form class="demo-box" style="display:grid;gap:8px">\n  <input type="email" required autocomplete="email" placeholder="player@arcade.dev" />\n  <input type="number" min="1" max="99" value="5" />\n</form>`,
             css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; background: #1e232a; border: 1px solid #343d4b; color: white; }`,
@@ -402,15 +824,75 @@ export const html5Chapters4to6 = [
         title: '<label> Accessible Input Pairing',
         shortDesc: 'Connects text captions to inputs via matching for/id attributes.',
         theory: {
+          defaultDisplay: 'display: inline',
           whatIsIt:
-            'The `<label>` tag associates a readable caption with a form control using matching `for="id"` and `id="..."`. Clicking the label focuses the input (or toggles checkboxes), enlarging the tap target!',
+            'The `<label>` element binds a human-readable caption to a specific `<input>`, `<select>`, or `<textarea>` form control.',
+          deepTheory: [
+            'Pairing <label for="user-email"> with <input id="user-email"> delivers two major benefits: screen readers announce the exact field caption when the input receives focus, AND clicking anywhere on the <label> automatically focuses the input or toggles a checkbox!',
+            'You can pair a <label> either explicitly with matching for="id" / id="..." attributes (recommended because it stays flexible across CSS Grid/Flex layouts) or implicitly by wrapping the <input> inside <label>...</label>.',
+            'Never replace <label> with placeholder text! Placeholders vanish the instant a user starts typing, have poor default contrast, and are not reliably announced as accessible labels.',
+          ],
+          keyTakeaways: [
+            'Match <label for="fieldId"> with <input id="fieldId"> identically.',
+            'Enlarges the clickable tap target—especially huge for small checkboxes and radio buttons.',
+            'Never use placeholder as a substitute for a visible <label>.',
+          ],
           analogy:
-            '`for="email"` wires the name tag directly to the input box—clicking the label rings that exact input.',
+            'for="email" wires a doorbell button directly to the input box—pressing the label rings and focuses that exact input.',
           explainerType: 'form-widget',
           explainerProps: { mode: 'label' },
+          playgroundPresets: [
+            {
+              id: 'explicit-for',
+              label: 'Explicit for/id Pairing',
+              note: 'Click the teal label text in the preview—the input focuses automatically!',
+              html: `<form class="demo-box" style="display:grid;gap:6px">\n  <label for="demo-nick" style="color:#14b8a6;font-size:12px;font-weight:700;cursor:pointer">Nickname (Click Me!)</label>\n  <input id="demo-nick" type="text" placeholder="Ayush" style="padding:8px;border-radius:6px;background:#1e232a;border:1px solid #343d4b;color:white" />\n</form>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'checkbox-wrap',
+              label: 'Checkbox Tap Target',
+              note: 'Wrapping a checkbox inside <label> makes the entire text clickable.',
+              html: `<label class="demo-box" style="display:flex;align-items:center;gap:8px;cursor:pointer">\n  <input type="checkbox" style="accent-color:#ff6b2b" /> <span>Enable Arcade Sound Effects</span>\n</label>`,
+              css: baseCardCss,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Explicit for / id Pairing',
+              description: 'Clicking the label focuses #nick automatically.',
+              html: `<form class="demo-box" style="display:grid;gap:6px">\n  <label for="nick" style="font-size:12px;color:#14b8a6">Nickname</label>\n  <input id="nick" type="text" placeholder="Ayush" />\n</form>`,
+              css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; background: #1e232a; border: 1px solid #343d4b; color: white; }`,
+            },
+            {
+              title: '2. Wrapped Checkbox Label',
+              description: 'Implicit pairing turns the entire checkbox row into one tap target.',
+              html: `<label class="demo-box" style="display:flex;align-items:center;gap:8px;cursor:pointer">\n  <input type="checkbox" checked style="accent-color:#14b8a6" /> Remember Streak\n</label>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Focus-Within Card Glow',
+              description: 'Using CSS :focus-within on a label+input wrapper.',
+              html: `<div class="field-wrap"><label for="pw">Password</label><input id="pw" type="password" value="secret" /></div>`,
+              css: `.field-wrap { display: grid; gap: 4px; padding: 12px; background: #262d37; border: 1px solid #343d4b; border-radius: 10px; color: #94a3b8; font-size: 12px; } .field-wrap:focus-within { border-color: #ff6b2b; } input { background: #1e232a; border: 0; padding: 6px; border-radius: 6px; color: white; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Always verify `for` matches `id`—not `name`!',
+              html: `<!-- ✅ for="handle" matches id="handle" -->\n<form class="demo-box" style="display:grid;gap:6px"><label for="handle" style="color:#14b8a6;font-size:12px">Handle</label><input id="handle" name="user_handle" style="padding:6px;background:#1e232a;border:1px solid #343d4b;color:white;border-radius:6px" /></form>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'for', values: 'Matching element id', defaultVal: 'None', description: 'Connects the label to the control with that exact id.' },
+          ],
           attributesTable: [
             { name: 'for="inputId"', description: 'Must match the target input’s id attribute exactly.', example: '<label for="nick">Nickname</label><input id="nick" />' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 4.0+ / HTML5)',
+            proTip: 'Note: In React JSX, the HTML `for` attribute is written `htmlFor` because `for` is a reserved JavaScript keyword.',
+          },
           codeExample: {
             html: `<form class="demo-box" style="display:grid;gap:6px">\n  <label for="nick" style="font-size:12px;color:#14b8a6">Nickname (click label!)</label>\n  <input id="nick" type="text" placeholder="Ayush" />\n</form>`,
             css: `${baseCardCss}\ninput { padding: 7px 10px; border-radius: 6px; background: #1e232a; border: 1px solid #343d4b; color: white; }`,
@@ -453,16 +935,78 @@ export const html5Chapters4to6 = [
         title: '<select> Dropdown & <option> Choices',
         shortDesc: 'Builds native accessible dropdown menus with value-mapped options.',
         theory: {
+          defaultDisplay: 'display: inline-block',
           whatIsIt:
-            '`<select>` creates a dropdown picker containing `<option value="...">Label</option>` choices. The `value` attribute is what gets submitted, while inner text is what users read.',
+            '`<select>` creates a native dropdown menu containing `<option>` items (and optional `<optgroup>` category headers).',
+          deepTheory: [
+            'Every <select> element includes built-in arrow-key navigation, type-ahead search, and mobile OS picker wheels automatically—making it far more accessible out of the box than custom <div> dropdowns.',
+            'Each <option value="css3">CSS3 Track</option> distinguishes between the machine value submitted (`"css3"`) and the human-friendly label displayed (`"CSS3 Track"`). Always set an explicit `value` attribute on every <option>.',
+            'If a <select> is `required`, give the first placeholder option `value=""` (`<option value="">-- Choose Track --</option>`) so the browser prevents submission until the user picks a real option!',
+          ],
+          keyTakeaways: [
+            'Pair <select> with a <label for="..."> for full keyboard & screen-reader support.',
+            'Separate `value` (machine ID) from inner display text on every <option>.',
+            'Group long option lists with <optgroup label="...">.',
+          ],
           analogy:
-            '`<select>` is a vending machine window displaying labeled `<option>` slots.',
+            '<select> is a vending machine window displaying labeled <option> slots.',
           explainerType: 'form-widget',
           explainerProps: { mode: 'select' },
+          playgroundPresets: [
+            {
+              id: 'basic-select',
+              label: 'Track Dropdown',
+              note: 'Clean native dropdown styled to match Dark Slate Arcade.',
+              html: `<div class="demo-box"><select class="sel"><option value="html5">HTML5 Foundations</option><option value="css3" selected>CSS3 Layout</option></select></div>`,
+              css: `${baseCardCss} .sel { padding: 8px 12px; border-radius: 8px; background: #1e232a; color: white; border: 1px solid #14b8a6; width: 100%; }`,
+            },
+            {
+              id: 'optgroup',
+              label: '<optgroup> Categories',
+              note: 'Organizes options into labeled, non-selectable subheaders.',
+              html: `<div class="demo-box"><select class="sel"><optgroup label="Markup"><option value="html5">HTML5</option></optgroup><optgroup label="Styling"><option value="flex">Flexbox</option><option value="grid">CSS Grid</option></optgroup></select></div>`,
+              css: `${baseCardCss} .sel { padding: 8px 12px; border-radius: 8px; background: #1e232a; color: white; border: 1px solid #ff6b2b; width: 100%; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Dropdown',
+              description: 'Labeled <select> with explicit option values.',
+              html: `<div class="demo-box">\n  <select style="padding:7px;border-radius:6px;background:#1e232a;color:white;border:1px solid #343d4b">\n    <option value="html5">HTML5 Track</option>\n    <option value="css3">CSS3 Track</option>\n  </select>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Required Placeholder Option',
+              description: 'Empty value="" forces user to choose an option before submit.',
+              html: `<form class="demo-box">\n  <select required style="padding:7px;border-radius:6px;background:#1e232a;color:white;border:1px solid #343d4b">\n    <option value="">-- Select Difficulty --</option>\n    <option value="beginner">Beginner</option>\n    <option value="boss">Boss Mode</option>\n  </select>\n</form>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Grouped Choices with <optgroup>',
+              description: 'Categorizes related choices visually inside the dropdown.',
+              html: `<div class="demo-box">\n  <select style="padding:7px;border-radius:6px;background:#1e232a;color:white;border:1px solid #343d4b">\n    <optgroup label="Core"><option value="box">Box Model</option></optgroup>\n    <optgroup label="2D"><option value="grid">CSS Grid</option></optgroup>\n  </select>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Always include explicit value="" on options instead of relying on display text.',
+              html: `<!-- ✅ Clean machine values -->\n<div class="demo-box"><select style="padding:6px;background:#1e232a;color:white;border-radius:6px"><option value="en">English (US)</option></select></div>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'name', values: 'Field identifier', defaultVal: 'None', description: 'Key name submitted with form data.' },
+            { name: 'multiple / required', values: 'Boolean', defaultVal: 'Off', description: 'Allows multi-select or requires non-empty option.' },
+            { name: 'selected (on <option>)', values: 'Boolean', defaultVal: 'First option', description: 'Marks initial selected choice.' },
+          ],
           attributesTable: [
-            { name: '<select name="...">', description: 'Dropdown container bound to a form field name.', example: '<select name="track">...</select>' },
+            { name: '<select name="...">', description: 'Dropdown container bound to a form field.', example: '<select name="track">...</select>' },
             { name: '<option value="...">', description: 'Individual selectable choice.', example: '<option value="css3">CSS3</option>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Pre-selecting a sensible default option reduces user friction on country/language pickers.',
+          },
           codeExample: {
             html: `<div class="demo-box">\n  <select style="padding:7px;border-radius:6px;background:#1e232a;color:white;border:1px solid #343d4b">\n    <option value="html5">HTML5 Track</option>\n    <option value="css3">CSS3 Track</option>\n  </select>\n</div>`,
             css: baseCardCss,
@@ -503,16 +1047,78 @@ export const html5Chapters4to6 = [
         title: '<button> Types: submit vs. button',
         shortDesc: 'Creates clickable interactive buttons with explicit action types.',
         theory: {
+          defaultDisplay: 'display: inline-block',
           whatIsIt:
-            'Always prefer `<button>` over clickable `<div>` tags—it works with Tab/Enter/Space automatically. Inside a `<form>`, `<button>` defaults to `type="submit"`, so non-submit buttons must declare `type="button"`.',
+            '`<button>` creates a native interactive button that works automatically with mouse clicks, touch taps, Tab focus, Enter, and Spacebar.',
+          deepTheory: [
+            'Critical trap for beginners: when a `<button>` sits inside a `<form>`, its default type is `type="submit"`! That means any "Cancel", "Toggle Password", or "Reset Preview" button inside a form will accidentally submit and reload the page unless you explicitly write `type="button"` or `type="reset"`.',
+            'Never use `<div onClick="...">` or `<span onClick="...">` to fake buttons. Fake div buttons cannot be reached via the Tab key, do not respond to Enter/Space, and confuse screen readers.',
+            'Adding the `disabled` boolean attribute prevents clicks and dims the button; pair it in CSS with `button:disabled { opacity: 0.5; cursor: not-allowed; }`.',
+          ],
+          keyTakeaways: [
+            'Always specify type="button" for non-submitting buttons inside a <form>.',
+            'Never use clickable <div> elements—native <button> gives free keyboard & a11y support.',
+            'Use disabled + cursor: pointer in CSS for crisp interactive states.',
+          ],
           analogy:
-            'Think of `type="submit"` as the Send button and `type="button"` as a secondary toggle switch.',
+            'Think of type="submit" as the Send button and type="button" as a secondary toggle switch inside the cockpit.',
           explainerType: 'form-widget',
           explainerProps: { mode: 'button' },
+          playgroundPresets: [
+            {
+              id: 'pair',
+              label: 'button vs. submit',
+              note: 'Explicit types prevent accidental form submissions.',
+              html: `<form class="demo-box" style="display:flex;gap:8px" onsubmit="return false">\n  <button type="button" class="sec">Cancel</button>\n  <button type="submit" class="pri">Save Changes</button>\n</form>`,
+              css: `${baseCardCss} button { padding: 8px 14px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; } .sec { background: #343d4b; color: white; } .pri { background: #ff6b2b; color: white; }`,
+            },
+            {
+              id: 'disabled',
+              label: 'disabled State',
+              note: 'Native disabled blocks clicks and keyboard triggers automatically.',
+              html: `<div class="demo-box"><button type="button" disabled class="dis">Locked Action</button></div>`,
+              css: `${baseCardCss} .dis { padding: 8px 14px; border-radius: 8px; border: 0; background: #14b8a6; color: #0f172a; font-weight: 800; } .dis:disabled { opacity: 0.45; cursor: not-allowed; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Form Action Pair',
+              description: 'Secondary Cancel (type="button") alongside primary Save (type="submit").',
+              html: `<form class="demo-box" style="display:flex;gap:8px">\n  <button type="button">Preview</button>\n  <button type="submit">Save</button>\n</form>`,
+              css: `${baseCardCss}\nbutton { padding: 8px 14px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; }\nbutton[type="submit"] { background: #ff6b2b; color: white; }\nbutton[type="button"] { background: #343d4b; color: white; }`,
+            },
+            {
+              title: '2. Hover & Active Press Animation',
+              description: 'Adding tactile push-down feedback with :active.',
+              html: `<button type="button" class="arcade-btn">Press Start</button>`,
+              css: `.arcade-btn { padding: 10px 18px; border-radius: 10px; border: 0; background: #14b8a6; color: #0f172a; font-weight: 800; cursor: pointer; transition: transform 0.15s; }\n.arcade-btn:active { transform: scale(0.96); }`,
+            },
+            {
+              title: '3. Icon-Only Button with aria-label',
+              description: 'Screen readers need aria-label when a button displays only an icon.',
+              html: `<button type="button" aria-label="Close modal" class="icon-x">✕</button>`,
+              css: `.icon-x { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #343d4b; background: #262d37; color: white; font-weight: 700; cursor: pointer; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Always write type="button" on toggle/cancel buttons inside forms.',
+              html: `<!-- ✅ Explicit type="button" prevents accidental submit -->\n<form class="demo-box"><button type="button" style="padding:8px 14px;background:#343d4b;color:white;border:0;border-radius:8px">Toggle Hint</button></form>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'type', values: 'submit | button | reset', defaultVal: 'submit (in forms)', description: 'Controls whether clicking submits or triggers JS only.' },
+            { name: 'disabled', values: 'Boolean', defaultVal: 'Off', description: 'Disables interaction and excludes from focus order.' },
+            { name: 'aria-label', values: 'Descriptive text', defaultVal: 'Inner text', description: 'Required when button contains only an SVG or emoji.' },
+          ],
           attributesTable: [
             { name: 'type="submit"', description: 'Submits the parent <form> (default inside forms).', example: '<button type="submit">Save</button>' },
-            { name: 'type="button"', description: 'Triggers JS click actions without submitting the form.', example: '<button type="button">Cancel</button>' },
+            { name: 'type="button"', description: 'Triggers JS click actions without submitting.', example: '<button type="button">Cancel</button>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 4.0+ / HTML5)',
+            proTip: 'Always add `cursor: pointer;` on <button>—surprisingly, browsers default <button> to the arrow cursor rather than the hand pointer!',
+          },
           codeExample: {
             html: `<form class="demo-box" style="display:flex;gap:8px">\n  <button type="button">Preview</button>\n  <button type="submit">Save</button>\n</form>`,
             css: `${baseCardCss}\nbutton { padding: 8px 14px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; }\nbutton[type="submit"] { background: #ff6b2b; color: white; }\nbutton[type="button"] { background: #343d4b; color: white; }`,
@@ -563,15 +1169,68 @@ export const html5Chapters4to6 = [
         title: '<header> Intro & Brand Banner',
         shortDesc: 'Marks introductory content, site logos, or article title banners.',
         theory: {
+          defaultDisplay: 'display: block',
           whatIsIt:
-            '`<header>` represents the introductory banner of a page or an `<article>`. Screen readers expose top-level `<header>` elements as a "banner" landmark.',
+            '`<header>` represents the introductory content or navigation banner at the top of a page—or at the top of an individual `<article>` or `<section>`.',
+          deepTheory: [
+            'Visually, <header> behaves identically to a plain block <div> (no default margin or background). Its superpower is semantic landmarking: when placed directly inside <body>, screen readers automatically expose it as the page "banner" landmark.',
+            'You can actually use multiple <header> elements on one page—for instance, one top site <header> containing the logo and <nav>, plus an inner <header> inside each blog <article> holding its headline and publish date.',
+            'Never confuse <header> (visible top UI banner inside <body>) with <head> (invisible metadata container before <body>).',
+          ],
+          keyTakeaways: [
+            'Block-level landmark for brand logos, titles, and article intros.',
+            'Top-level <header> becomes an accessibility "banner" landmark.',
+            'Can also sit inside <article> or <section>, but never inside <footer> or another <header>.',
+          ],
           analogy:
-            'It is the storefront sign and reception desk at the entrance of a building.',
+            'It is the storefront sign and reception desk greeting visitors at the entrance of a building.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'header' },
+          playgroundPresets: [
+            {
+              id: 'site-header',
+              label: 'Site Top Header',
+              note: 'Sticky dark slate header combining logo + nav.',
+              html: `<header class="site-hdr"><span class="logo">MarkupSchool</span><span class="pill">HTML5</span></header>`,
+              css: `.site-hdr { display: flex; justify-content: space-between; align-items: center; background: #262d37; border: 1px solid #343d4b; padding: 12px 16px; border-radius: 10px; font-family: system-ui, sans-serif; } .logo { color: #ff6b2b; font-weight: 800; } .pill { color: #14b8a6; font-size: 12px; font-family: monospace; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Brand Header',
+              description: 'Simple top-level <header> banner.',
+              html: `<header class="demo-box" style="color:#ff6b2b;font-weight:800">Markup School Studio</header>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Header with Flexbox Navigation',
+              description: 'Logo on the left, <nav> links on the right.',
+              html: `<header class="top-nav"><strong>ARCADE</strong><nav><a href="#a">HTML</a> <a href="#b">CSS</a></nav></header>`,
+              css: `.top-nav { display: flex; justify-content: space-between; align-items: center; background: #262d37; padding: 12px 16px; border-radius: 10px; color: #ff6b2b; } nav a { color: #14b8a6; text-decoration: none; margin-left: 10px; font-size: 13px; }`,
+            },
+            {
+              title: '3. Article-Level <header>',
+              description: 'Grouping an article title + author date cleanly.',
+              html: `<article class="demo-box"><header><h3 style="margin:0;color:#14b8a6">CSS Grid Tips</h3><small style="color:#94a3b8">Dec 2026</small></header><p style="margin:8px 0 0;font-size:13px">Use fr units with gap.</p></article>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Do not confuse <head> with <header>—always put <header> inside <body>.',
+              html: `<!-- ✅ <header> belongs inside <body> -->\n<header class="demo-box">Visible Banner</header>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'Default display', values: 'block', defaultVal: 'Banner landmark (when top-level)', description: 'Renders identically to <div> while exposing landmark semantics.' },
+          ],
           attributesTable: [
             { name: '<header>', description: 'Top intro block for a page or section.', example: '<header><h1>Markup School</h1></header>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML5)',
+            proTip: 'Pairing <header class="sticky"> with `position: sticky; top: 0;` keeps your navbar pinned during scroll.',
+          },
           codeExample: {
             html: `<header class="demo-box" style="color:#ff6b2b;font-weight:800">Markup School Studio</header>`,
             css: baseCardCss,
@@ -612,15 +1271,69 @@ export const html5Chapters4to6 = [
         title: '<nav> Navigation Landmark',
         shortDesc: 'Groups primary site menus so assistive tech can skip straight to links.',
         theory: {
+          defaultDisplay: 'display: block',
           whatIsIt:
-            '`<nav>` identifies major blocks of navigation links. Pair it with `aria-label` when a page has more than one menu (e.g., Primary vs. Footer links).',
+            '`<nav>` identifies major blocks of navigation links (top menus, sidebars, pagination, or table of contents).',
+          deepTheory: [
+            'Just like <header>, <nav> has display: block with zero special visual styles—its power is creating a "navigation" landmark that screen reader users can jump to or skip over instantly.',
+            'When a webpage has more than one <nav> (such as Primary Header Navigation and Footer Legal Links), label each one via aria-label="Primary" and aria-label="Footer" so users hear which menu they entered.',
+            'Inside <nav>, wrap links in a <ul><li><a>...</a></li></ul> list so assistive tech announces the total number of menu links automatically.',
+          ],
+          keyTakeaways: [
+            'Reserve <nav> for major link groups—don’t wrap every single inline link in <nav>.',
+            'Add aria-label="..." whenever a page contains two or more <nav> elements.',
+            'Mark the current page link with aria-current="page" for accessibility and CSS styling.',
+          ],
           analogy:
-            '`<nav>` is the directory signpost letting visitors jump directly to any floor.',
+            '<nav> is the building directory signpost letting visitors jump directly to any floor.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'nav' },
+          playgroundPresets: [
+            {
+              id: 'primary-nav',
+              label: 'Primary <nav> + aria-current',
+              note: 'aria-current="page" highlights the active route cleanly.',
+              html: `<nav aria-label="Primary" class="nav-demo">\n  <a href="#html" aria-current="page">HTML5</a>\n  <a href="#css">CSS3</a>\n  <a href="#profile">Profile</a>\n</nav>`,
+              css: `.nav-demo { display: flex; gap: 12px; background: #262d37; border: 1px solid #343d4b; padding: 12px 16px; border-radius: 10px; } a { color: #94a3b8; text-decoration: none; font-size: 13px; font-weight: 700; } a[aria-current="page"] { color: #ff6b2b; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Labeled <nav>',
+              description: 'Primary navigation bar with aria-label.',
+              html: `<nav aria-label="Primary" class="demo-box">\n  <a href="#html" style="color:#14b8a6;margin-right:12px">HTML5</a>\n  <a href="#css" style="color:#ff6b2b">CSS3</a>\n</nav>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Accessible <ul> Menu Inside <nav>',
+              description: 'Best-practice list structure inside navigation.',
+              html: `<nav aria-label="Main"><ul class="m-list"><li><a href="#a">Home</a></li><li><a href="#b">Tracks</a></li></ul></nav>`,
+              css: `.m-list { list-style: none; margin: 0; padding: 12px; display: flex; gap: 14px; background: #262d37; border-radius: 10px; } a { color: #14b8a6; text-decoration: none; font-weight: 700; }`,
+            },
+            {
+              title: '3. Styling Active Page via [aria-current="page"]',
+              description: 'Use the semantic accessibility attribute directly as your CSS active selector!',
+              html: `<nav aria-label="Tabs" class="demo-box" style="display:flex;gap:12px"><a href="#1" aria-current="page">Active</a><a href="#2">Next</a></nav>`,
+              css: `${baseCardCss}\na { color: #94a3b8; text-decoration: none; } a[aria-current="page"] { color: #ff6b2b; border-bottom: 2px solid #ff6b2b; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Do not use <nav> for a single back link—save it for major menus.',
+              html: `<!-- ✅ Labeled navigation block -->\n<nav aria-label="Breadcrumb" class="demo-box"><a href="#home" style="color:#14b8a6">Home</a> / HTML5</nav>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'aria-label', values: 'String ("Primary", "Footer")', defaultVal: 'None', description: 'Distinguishes multiple <nav> landmarks on a page.' },
+            { name: 'aria-current="page" (on <a>)', values: 'page | step | true', defaultVal: 'None', description: 'Marks the currently active link for screen readers & CSS.' },
+          ],
           attributesTable: [
             { name: 'aria-label', description: 'Distinguishes multiple <nav> landmarks cleanly.', example: '<nav aria-label="Primary">...</nav>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML5)',
+            proTip: 'Using `a[aria-current="page"]` in CSS gives you both accessible state announcements AND active tab styling with zero extra classes.',
+          },
           codeExample: {
             html: `<nav aria-label="Primary" class="demo-box">\n  <a href="#html" style="color:#14b8a6;margin-right:12px">HTML5</a>\n  <a href="#css" style="color:#ff6b2b">CSS3</a>\n</nav>`,
             css: baseCardCss,
@@ -671,15 +1384,68 @@ export const html5Chapters4to6 = [
         title: '<main> Primary Content Landmark',
         shortDesc: 'Marks the unique core content of the page (skipping repeated nav/footer).',
         theory: {
+          defaultDisplay: 'display: block',
           whatIsIt:
-            '`<main>` wraps the dominant, unique content of the page. Screen reader users use a "Jump to Main" shortcut to skip repetitive headers and navigation bars.',
+            '`<main>` wraps the dominant, unique content of a webpage—excluding site-wide headers, navigation sidebars, and footers.',
+          deepTheory: [
+            'Screen readers and assistive keyboards expose a "Jump to Main Content" landmark shortcut specifically targeting <main>. That saves keyboard users from tabbing through 25 header links on every page load.',
+            'HTML allows only ONE visible <main> element per document, and it must not be nested inside <header>, <nav>, <article>, <aside>, or <footer>.',
+            'In modern CSS layouts, giving <main> `max-width: 1120px; margin-inline: auto;` centers the primary reading area cleanly while leaving headers and footers full-bleed.',
+          ],
+          keyTakeaways: [
+            'Only one visible <main> element per page.',
+            'Never nest <main> inside <article>, <aside>, <header>, or <footer>.',
+            'Acts as the target for accessibility "Skip to main content" links.',
+          ],
           analogy:
-            'It is the main stage spotlight—ignoring the lobby, coat check, and exit signs.',
+            'It is the center theater stage spotlight—ignoring the lobby, ticket booth, and exit doors.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'main' },
-          attributesTable: [
-            { name: '<main>', description: 'Unique primary content; use only one visible <main> per page.', example: '<main><h1>Lesson</h1></main>' },
+          playgroundPresets: [
+            {
+              id: 'skip-link',
+              label: 'Skip Link + <main id="main">',
+              note: 'Giving <main> an id lets keyboard users jump straight past navigation.',
+              html: `<header class="demo-box" style="margin-bottom:8px"><a href="#main-content" style="color:#ff6b2b;font-size:12px">Skip to main content ↓</a></header>\n<main id="main-content" class="demo-box">Primary Lesson Content Here</main>`,
+              css: baseCardCss,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic <main> Landmark',
+              description: 'Wrapping core page content in <main>.',
+              html: `<main class="demo-box">\n  <h2 style="margin:0 0 4px">Core Lesson</h2>\n  <p style="margin:0;color:#94a3b8">Screen readers jump straight here.</p>\n</main>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Centered Container Layout',
+              description: 'Using <main> as the centered max-width page shell.',
+              html: `<main class="container">Centered 300px Core Stage</main>`,
+              css: `.container { max-width: 300px; margin-inline: auto; padding: 14px; background: #262d37; border: 1px solid #14b8a6; border-radius: 10px; color: white; text-align: center; }`,
+            },
+            {
+              title: '3. Sticky Footer Flex Page with <main>',
+              description: 'Giving <main> flex-grow: 1 pushes <footer> cleanly to the bottom.',
+              html: `<div class="page"><header>Top</header><main style="flex:1;color:#14b8a6">Main grows to fill</main><footer>Bottom</footer></div>`,
+              css: `.page { display: flex; flex-direction: column; gap: 6px; min-height: 110px; background: #262d37; padding: 12px; border-radius: 10px; color: white; font-size: 12px; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Keep only one visible <main> per page, outside <header>/<footer>.',
+              html: `<!-- ✅ Single <main> sibling between <header> and <footer> -->\n<header class="demo-box" style="margin-bottom:6px">Header</header>\n<main class="demo-box">Unique Main Content</main>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'id', values: 'Identifier (e.g. "main-content")', defaultVal: 'None', description: 'Lets skip-navigation links jump straight to <main>.' },
+          ],
+          attributesTable: [
+            { name: '<main>', description: 'Unique primary content; one visible <main> per page.', example: '<main><h1>Lesson</h1></main>' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML5)',
+            proTip: 'Pairing `<main style="flex: 1">` inside a `min-height: 100vh; display: flex; flex-direction: column;` wrapper is the cleanest sticky-footer pattern in CSS.',
+          },
           codeExample: {
             html: `<main class="demo-box">\n  <h2 style="margin:0 0 4px">Core Lesson</h2>\n  <p style="margin:0;color:#94a3b8">Screen readers jump straight here.</p>\n</main>`,
             css: baseCardCss,
@@ -721,16 +1487,69 @@ export const html5Chapters4to6 = [
         title: '<article> Self-Contained vs. <section> Groups',
         shortDesc: 'Distinguishes standalone cards/posts (<article>) from thematic chapters (<section>).',
         theory: {
+          defaultDisplay: 'display: block',
           whatIsIt:
-            'Use `<article>` for self-contained content that makes sense on its own (a blog post, product card, or comment). Use `<section>` to group thematically related content inside a larger document.',
+            '`<article>` wraps self-contained, independently reusable content (blog post, news card, comment), while `<section>` groups thematically related chapters inside a document.',
+          deepTheory: [
+            'The classic litmus test: if you could copy-paste a block onto an RSS feed or another website and it still makes complete sense on its own, use <article>. Examples include a product card, forum comment, or tutorial post.',
+            'Use <section> to divide a single document or <article> into thematic regions (e.g., "Overview", "Examples", "FAQ"). Every <section> should almost always contain a heading (<h2>/<h3>).',
+            'If you just need a wrapper purely for CSS styling (like a flex column wrapper with no semantic theme), stick with a neutral <div> rather than misusing <section>.',
+          ],
+          keyTakeaways: [
+            '<article> = standalone, syndicatable card or post.',
+            '<section> = thematic sub-chapter, usually starting with a heading.',
+            'Use <div> (not <section>) when a container exists purely for CSS layout.',
+          ],
           analogy:
-            'A newspaper is split into `<section>` categories (Sports, Tech), each containing standalone `<article>` stories.',
+            'A newspaper is split into <section> categories (Sports, Tech), each containing standalone <article> stories.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'article' },
+          playgroundPresets: [
+            {
+              id: 'sec-art',
+              label: '<section> containing <article>',
+              note: 'A featured articles section housing independent article cards.',
+              html: `<section class="demo-box">\n  <h2 style="margin:0 0 8px;font-size:14px;color:#ff6b2b">Featured Guides</h2>\n  <article style="padding:10px;background:#1e232a;border-radius:8px">\n    <h3 style="margin:0 0 4px;font-size:14px;color:#14b8a6">CSS Grid</h3>\n    <p style="margin:0;font-size:12px">Self-contained post card.</p>\n  </article>\n</section>`,
+              css: baseCardCss,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Section + Article',
+              description: 'Standalone <article> card nested inside a thematic <section>.',
+              html: `<section class="demo-box">\n  <article>\n    <h3 style="margin:0 0 4px;color:#14b8a6">Standalone Card</h3>\n    <p style="margin:0;font-size:13px">Makes sense even outside this page.</p>\n  </article>\n</section>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Comment Thread Using Nested <article>',
+              description: 'Nested replies inside a blog post are valid nested <article> elements.',
+              html: `<article class="demo-box">\n  <h3 style="margin:0 0 6px;font-size:15px">Tutorial Post</h3>\n  <article style="background:#1e232a;padding:8px;border-radius:6px;font-size:12px">User Comment: Great guide!</article>\n</article>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Chaptered Documentation Page',
+              description: 'Using <section aria-labelledby="..."> to label major page sections.',
+              html: `<section aria-labelledby="sec-title" class="demo-box"><h2 id="sec-title" style="margin:0 0 4px;font-size:15px;color:#ff6b2b">Chapter 1</h2><p style="margin:0;font-size:12px">Accessible region.</p></section>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Do not replace styling <div> wrappers with <section> if there is no heading.',
+              html: `<!-- ✅ <section> with heading + <article> card -->\n<section class="demo-box"><h2 style="margin:0 0 6px;font-size:14px">News</h2><article style="font-size:12px">Article body</article></section>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'aria-labelledby (on <section>)', values: 'Heading id', defaultVal: 'None', description: 'Promotes a <section> into a named accessibility region.' },
+          ],
           attributesTable: [
             { name: '<article>', description: 'Independent, syndicatable card or post.', example: '<article><h2>Post</h2></article>' },
             { name: '<section>', description: 'Thematic group, usually starting with a heading.', example: '<section><h2>Features</h2></section>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML5)',
+            proTip: 'In HTML5, <article> can contain <section>s (chapters of a blog post) AND a <section> can contain <article>s (a feed of news cards)!',
+          },
           codeExample: {
             html: `<section class="demo-box">\n  <article>\n    <h3 style="margin:0 0 4px;color:#14b8a6">Standalone Card</h3>\n    <p style="margin:0;font-size:13px">Makes sense even outside this page.</p>\n  </article>\n</section>`,
             css: baseCardCss,
@@ -772,15 +1591,68 @@ export const html5Chapters4to6 = [
         title: '<footer> Closing Info & Copyright',
         shortDesc: 'Marks closing details like copyright, author info, and secondary links.',
         theory: {
+          defaultDisplay: 'display: block',
           whatIsIt:
-            '`<footer>` sits at the bottom of a page or `<article>` and holds authorship, copyright notices, legal links, or back-to-top links.',
+            '`<footer>` represents the closing footer for a webpage—or for a single `<article>` or `<section>`—containing copyright notices, authorship, or secondary links.',
+          deepTheory: [
+            'When placed directly inside <body> (outside <article> or <section>), screen readers expose <footer> as the page’s "contentinfo" landmark so users can jump directly to contact or legal details.',
+            'Just like <header>, you can place a compact <footer> inside an <article> card to hold tags, "Read More" links, or author bios.',
+            'Keep secondary footer links accessible with sufficient color contrast (#94A3B8 or brighter on #1E232A/#262D37) rather than overly dim gray text.',
+          ],
+          keyTakeaways: [
+            'Top-level <footer> exposes the accessibility "contentinfo" landmark.',
+            'Ideal for copyright notices, sitemap links, and <address> contact details.',
+            'Can also live at the bottom of an <article> card for tags/meta actions.',
+          ],
           analogy:
-            'It is the back cover of a magazine listing the publisher, credits, and edition year.',
+            'It is the back cover and colophon of a magazine listing the publisher, credits, and edition year.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'footer' },
+          playgroundPresets: [
+            {
+              id: 'site-footer',
+              label: 'Site Page Footer',
+              note: 'Clean bottom bar with copyright + legal links.',
+              html: `<footer class="f-bar"><span>© 2026 Markup School</span><a href="#privacy">Privacy</a></footer>`,
+              css: `.f-bar { display: flex; justify-content: space-between; background: #262d37; border: 1px solid #343d4b; padding: 12px 16px; border-radius: 10px; font-size: 12px; color: #94a3b8; } a { color: #14b8a6; text-decoration: none; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Copyright Footer',
+              description: 'Centered closing copyright notice.',
+              html: `<footer class="demo-box" style="text-align:center;color:#94a3b8;font-size:12px">© 2026 Markup School</footer>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Multi-Column Sitemap Footer',
+              description: 'Using CSS Grid inside <footer> for organized link columns.',
+              html: `<footer class="grid-foot"><div><strong>Tracks</strong><br/>HTML5 · CSS3</div><div><strong>Legal</strong><br/>Terms · Privacy</div></footer>`,
+              css: `.grid-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #262d37; padding: 14px; border-radius: 10px; font-size: 12px; color: #cbd5e1; }`,
+            },
+            {
+              title: '3. Article Card Action Footer',
+              description: 'Nested <footer> inside an <article> holding tags and read-more CTA.',
+              html: `<article class="demo-box"><p style="margin:0 0 8px;font-size:13px">Learn semantic landmarks cleanly.</p><footer style="font-size:11px;color:#14b8a6">Tags: #html5 #a11y</footer></article>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Do not nest <footer> inside <header> or another <footer>.',
+              html: `<!-- ✅ Clean sibling footer after <main> -->\n<main class="demo-box" style="margin-bottom:6px">Main Content</main>\n<footer class="demo-box" style="font-size:12px;color:#94a3b8">© 2026 Markup School</footer>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'Default display', values: 'block', defaultVal: 'contentinfo landmark (top-level)', description: 'Renders as block; exposes landmark when top-level.' },
+          ],
           attributesTable: [
             { name: '<footer>', description: 'Closing info for the page or nearest sectioning ancestor.', example: '<footer>© 2026 Markup School</footer>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML5)',
+            proTip: 'Wrap author contact links (email/social) inside `<address>` inside `<footer>` for extra semantic clarity.',
+          },
           codeExample: {
             html: `<footer class="demo-box" style="text-align:center;color:#94a3b8;font-size:12px">© 2026 Markup School</footer>`,
             css: baseCardCss,

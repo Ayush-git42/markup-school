@@ -143,6 +143,7 @@ export default function App() {
             <LessonView
               lesson={route.lesson}
               isCompleted={completedSet.has(route.lesson.id)}
+              completedIds={userProfile?.completedChallenges || []}
               onBackToTrack={(trackId) =>
                 navigate({ view: 'track', trackId }, `/track/${trackId}`)
               }

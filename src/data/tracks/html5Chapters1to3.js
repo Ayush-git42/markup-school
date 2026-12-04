@@ -17,16 +17,77 @@ export const html5Chapters1to3 = [
         title: '<!DOCTYPE html> Declaration',
         shortDesc: 'Tells the browser to render using modern HTML5 standards mode.',
         theory: {
+          defaultDisplay: 'Document Preamble (Non-Visual)',
           whatIsIt:
-            '`<!DOCTYPE html>` is not an HTML tag—it is an instruction placed on line 1 of every webpage telling browsers: "Use modern HTML5 standards mode, not 1990s Quirks Mode."',
+            '`<!DOCTYPE html>` is a document type preamble placed on line 1 of every HTML file to activate modern HTML5 Standards Mode.',
+          deepTheory: [
+            'Although it looks like an angle-bracket tag, <!DOCTYPE html> is actually an instruction (preamble) for the browser’s HTML parser—not an HTML element, so it has no closing tag and creates no DOM box.',
+            'Before HTML5, browsers had to support legacy 1990s websites with broken CSS box-model math ("Quirks Mode"). When a browser sees <!DOCTYPE html> on line 1, it locks into "Standards Mode", ensuring modern Flexbox, CSS Grid, and box-sizing rules behave identically across Chrome, Safari, Firefox, and Edge.',
+            'It must appear as the very first line of your HTML file before <html> (even before HTML comments in older parsers). It is case-insensitive, though uppercase <!DOCTYPE html> is the universal convention.',
+          ],
+          keyTakeaways: [
+            'Always place <!DOCTYPE html> on line 1 with zero whitespace or comments before it.',
+            'Not an HTML element: it renders nothing visually and needs no closing tag.',
+            'Prevents Quirks Mode width, table-height, and line-height rendering bugs.',
+          ],
           analogy:
-            'Think of it like choosing the rulebook before a chess match starts so both players agree on how pieces move.',
+            'Think of it like choosing the official rulebook before a chess match starts so both players agree on how every piece moves.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'doctype' },
+          playgroundPresets: [
+            {
+              id: 'standards',
+              label: 'Standards Mode (Valid)',
+              note: 'Browser computes box widths and margins using modern W3C CSS standards.',
+              html: `<!DOCTYPE html>\n<html lang="en">\n  <body>\n    <div class="box">Standards Mode: 220px exact box</div>\n  </body>\n</html>`,
+              css: `.box { box-sizing: border-box; width: 220px; padding: 14px; border: 3px solid #14b8a6; border-radius: 10px; background: #262d37; color: #f1f5f9; font-family: system-ui, sans-serif; }`,
+            },
+            {
+              id: 'missing',
+              label: 'Missing DOCTYPE (Risk)',
+              note: 'Without line 1 DOCTYPE, legacy parsers can fall back to Quirks Mode layout bugs.',
+              html: `<html lang="en">\n  <body>\n    <div class="warn">⚠ Missing &lt;!DOCTYPE html&gt; on line 1!</div>\n  </body>\n</html>`,
+              css: `.warn { padding: 14px; border: 2px solid #ef4444; border-radius: 10px; background: #262d37; color: #fecaca; font-family: system-ui, sans-serif; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Syntax',
+              description: 'Minimal valid HTML5 starter preamble on line 1.',
+              html: `<!DOCTYPE html>\n<html lang="en">\n  <head><title>Hello</title></head>\n  <body>\n    <p class="demo-box">HTML5 Standards Mode Active!</p>\n  </body>\n</html>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Case-Insensitive Form',
+              description: 'Both <!DOCTYPE html> and lowercase <!doctype html> trigger Standards Mode.',
+              html: `<!doctype html>\n<html lang="en">\n  <body>\n    <div class="demo-box">Lowercase doctype works identically!</div>\n  </body>\n</html>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Paired with Viewport & Charset',
+              description: 'Complete modern mobile-ready starter shell.',
+              html: `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <title>Modern App</title>\n  </head>\n  <body>\n    <main class="demo-box">Mobile + Desktop Ready</main>\n  </body>\n</html>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never place comments or text before <!DOCTYPE html>.',
+              html: `<!-- ❌ Avoid putting comments BEFORE doctype -->\n<!DOCTYPE html>\n<html lang="en">\n  <body>\n    <div class="demo-box">✅ Keep &lt;!DOCTYPE html&gt; on absolute line 1!</div>\n  </body>\n</html>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: '<!DOCTYPE html>', values: 'Fixed preamble', defaultVal: 'Required on line 1', description: 'Switches browser parser from Quirks Mode to HTML5 Standards Mode.' },
+            { name: 'Case sensitivity', values: 'DOCTYPE / doctype', defaultVal: '<!DOCTYPE html>', description: 'Case-insensitive in HTML5, uppercase DOCTYPE is standard style.' },
+          ],
           attributesTable: [
             { name: '<!DOCTYPE html>', description: 'Activates HTML5 Standards Mode in every browser.', example: '<!DOCTYPE html>' },
             { name: 'Case-Insensitive', description: '<!doctype html> works identically to <!DOCTYPE html>.', example: '<!doctype html>' },
           ],
+          browserSupport: {
+            support: '100% of browsers (Chrome, Safari, Firefox, Edge, Mobile)',
+            proTip: 'In VS Code, typing ! and pressing Tab generates <!DOCTYPE html> and the full HTML5 skeleton automatically via Emmet.',
+          },
           codeExample: {
             html: `<!DOCTYPE html>\n<html>\n  <body>\n    <p class="demo-box">Standards Mode Active!</p>\n  </body>\n</html>`,
             css: baseCardCss,
@@ -68,16 +129,77 @@ export const html5Chapters1to3 = [
         title: '<html> Root & lang Attribute',
         shortDesc: 'Wraps the entire webpage and declares the primary human language.',
         theory: {
+          defaultDisplay: 'Document Root Container',
           whatIsIt:
-            'The `<html>` element is the root container of every webpage. Adding `lang="en"` tells screen readers, spellcheckers, and translation tools what language the page is written in.',
+            'The `<html>` element is the root container wrapping both `<head>` and `<body>`.',
+          deepTheory: [
+            'Every HTML element on a webpage lives inside the single root <html>...</html> element, right after <!DOCTYPE html>. In CSS, selectors like :root match the <html> element, which is where global CSS custom properties (--brand-color) and root font sizes (1rem) are defined.',
+            'Adding the lang attribute (such as lang="en" or lang="hi") is critical for accessibility and SEO. Screen readers switch pronunciation engines based on lang, browsers offer accurate translation prompts, and hyphenation rules in CSS depend on it.',
+            'For right-to-left scripts such as Arabic or Hebrew, pair lang with dir="rtl" directly on <html> so the entire document layout and scroll direction mirror automatically.',
+          ],
+          keyTakeaways: [
+            'Only one <html> root tag exists per webpage, containing <head> and <body>.',
+            'Always set lang="en" (or appropriate ISO language code) for screen readers.',
+            'CSS :root variables and 1rem font sizing anchor directly to <html>.',
+          ],
           analogy:
-            'If a webpage is a tree, `<html>` is the trunk holding the `<head>` and `<body>` branches.',
+            'If a webpage is a tree, <html> is the trunk holding the <head> and <body> branches.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'html' },
-          attributesTable: [
-            { name: 'lang', description: 'Declares the page language (e.g. "en", "hi", "es") for accessibility.', example: '<html lang="en">' },
-            { name: 'dir', description: 'Sets text direction ("ltr" left-to-right or "rtl" right-to-left).', example: '<html lang="ar" dir="rtl">' },
+          playgroundPresets: [
+            {
+              id: 'en-ltr',
+              label: 'lang="en" (LTR)',
+              note: 'Standard left-to-right English document root.',
+              html: `<div lang="en" dir="ltr" class="root-demo">\n  <strong>lang="en":</strong> Standard left-to-right reading flow.\n</div>`,
+              css: `.root-demo { background: #262d37; border: 1px solid #14b8a6; padding: 14px; border-radius: 10px; color: #f1f5f9; font-family: system-ui, sans-serif; }`,
+            },
+            {
+              id: 'rtl',
+              label: 'dir="rtl" (Mirrored)',
+              note: 'Setting dir="rtl" reverses text alignment and reading flow automatically.',
+              html: `<div lang="ar" dir="rtl" class="root-demo">\n  <strong>dir="rtl":</strong> يتدفق النص من اليمين إلى اليسار.\n</div>`,
+              css: `.root-demo { background: #262d37; border: 1px solid #ff6b2b; padding: 14px; border-radius: 10px; color: #f1f5f9; font-family: system-ui, sans-serif; }`,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic Syntax',
+              description: 'Root <html> element with English language declaration.',
+              html: `<!DOCTYPE html>\n<html lang="en">\n  <head><title>Site</title></head>\n  <body><p class="demo-box">English Document</p></body>\n</html>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Regional Language Subtags',
+              description: 'Use BCP-47 subtags like en-US, en-GB, or hi-IN for regional dialects.',
+              html: `<!DOCTYPE html>\n<html lang="en-IN">\n  <body><p class="demo-box">Localized for English (India)</p></body>\n</html>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. CSS :root Variables & rem',
+              description: 'Global theme tokens declared on <html> (:root) cascade everywhere.',
+              html: `<div class="themed">Styled via :root CSS variables!</div>`,
+              css: `:root { --accent: #14b8a6; font-size: 16px; }\n.themed { border: 2px solid var(--accent); padding: 12px; border-radius: 10px; background: #262d37; font-size: 1rem; color: #f1f5f9; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never omit lang—screen readers need it to pronounce words properly.',
+              html: `<!-- ✅ Best Practice: Always include lang -->\n<html lang="en">\n  <body><div class="demo-box">Pronounced accurately by VoiceOver &amp; NVDA</div></body>\n</html>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'lang', values: 'ISO 639-1 code ("en", "es", "hi")', defaultVal: 'None (Required)', description: 'Declares primary language for screen readers, SEO, and spellcheck.' },
+            { name: 'dir', values: 'ltr | rtl | auto', defaultVal: 'ltr', description: 'Sets text direction for the entire document.' },
+          ],
+          attributesTable: [
+            { name: 'lang', description: 'Declares page language (e.g. "en", "hi") for accessibility.', example: '<html lang="en">' },
+            { name: 'dir', description: 'Sets text direction ("ltr" or "rtl").', example: '<html lang="ar" dir="rtl">' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Check your Lighthouse Accessibility audit—missing <html lang="..."> is one of the fastest accessibility wins to fix.',
+          },
           codeExample: {
             html: `<!DOCTYPE html>\n<html lang="en">\n  <body>\n    <p class="demo-box">Accessible English Document</p>\n  </body>\n</html>`,
             css: baseCardCss,
@@ -128,18 +250,80 @@ export const html5Chapters1to3 = [
         title: '<head> Metadata Container',
         shortDesc: 'Holds invisible page settings: charset, viewport, stylesheets & title.',
         theory: {
+          defaultDisplay: 'display: none (Metadata Only)',
           whatIsIt:
-            'The `<head>` tag stores machine-readable metadata about your webpage—things the browser needs BEFORE drawing pixels, like UTF-8 character encoding, mobile viewport scaling, and CSS links.',
+            'The `<head>` container stores machine-readable metadata about the webpage that browsers load before rendering `<body>`.',
+          deepTheory: [
+            'By default, browsers set display: none on <head> so nothing inside it draws pixels on the page. Instead, it configures character encoding (<meta charset="UTF-8">), mobile viewport scaling, page <title>, favicons, and external <link rel="stylesheet"> CSS files.',
+            'Including <meta name="viewport" content="width=device-width, initial-scale=1.0"> inside <head> is essential for responsive design—without it, smartphones pretend the screen is 980px wide and zoom out your layout.',
+            'Open Graph (<meta property="og:title">) and description tags also live inside <head> so link previews on Discord, Slack, and X display rich cards.',
+          ],
+          keyTakeaways: [
+            'Sits directly inside <html> before <body> and renders zero visible pixels.',
+            'Always declare <meta charset="UTF-8"> first inside <head> so emojis & symbols render cleanly.',
+            'Never confuse <head> (invisible metadata) with <header> (visible top page banner).',
+          ],
           analogy:
-            'Think of `<head>` as the backstage control booth of a theater—the audience never sees it, but it powers the lights and sound.',
+            'Think of <head> as the backstage control booth of a theater—the audience never sees it, yet it powers every spotlight and microphone.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'head' },
-          attributesTable: [
-            { name: '<meta charset="UTF-8">', description: 'Supports emojis, math symbols, and international characters.', example: '<meta charset="UTF-8" />' },
-            { name: '<meta name="viewport">', description: 'Makes responsive CSS work properly on mobile screens.', example: '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' },
+          playgroundPresets: [
+            {
+              id: 'utf8',
+              label: 'UTF-8 + Viewport',
+              note: 'Supports emojis, math symbols, and crisp mobile scaling.',
+              html: `<div class="demo-box">UTF-8 Encoded: ⚛️ &lt;/&gt; ₹ € 🚀</div>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'og',
+              label: 'Social Share Card Preview',
+              note: 'Simulated preview powered by og:title and meta description in <head>.',
+              html: `<div class="og-card">\n  <span class="og-domain">markup-school.dev</span>\n  <h4>HTML5 &amp; CSS3 Arcade</h4>\n  <p>Configured via &lt;meta&gt; tags inside &lt;head&gt;.</p>\n</div>`,
+              css: `.og-card { background: #262d37; border: 1px solid #14b8a6; padding: 14px; border-radius: 10px; font-family: system-ui, sans-serif; color: #f1f5f9; } .og-domain { font-size: 11px; color: #14b8a6; font-family: monospace; } .og-card h4 { margin: 4px 0; } .og-card p { margin: 0; font-size: 12px; color: #94a3b8; }`,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic Metadata Setup',
+              description: 'Minimum <head> with UTF-8 encoding and page title.',
+              html: `<head>\n  <meta charset="UTF-8" />\n  <title>Markup School</title>\n</head>\n<body>\n  <p class="demo-box">Visible content lives in body.</p>\n</body>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Mobile Viewport & CSS Link',
+              description: 'Standard responsive <head> linking an external stylesheet.',
+              html: `<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>Responsive App</title>\n  <link rel="stylesheet" href="styles.css" />\n</head>\n<body><div class="demo-box">Responsive Layout Ready</div></body>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. SEO Description & Favicon',
+              description: 'Adds a search snippet summary and browser tab icon.',
+              html: `<head>\n  <meta charset="UTF-8" />\n  <meta name="description" content="Learn HTML5 & CSS3 interactively." />\n  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n  <title>Learn HTML5</title>\n</head>\n<body><div class="demo-box">SEO &amp; Favicon configured</div></body>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Keep visible UI tags out of <head>—put only metadata there.',
+              html: `<!-- ✅ Keep <head> strictly for meta, title, link, script -->\n<head><meta charset="UTF-8" /><title>Clean Head</title></head>\n<body><h1 class="demo-box" style="margin:0;font-size:16px">Visible Heading in &lt;body&gt;</h1></body>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: '<meta charset="UTF-8">', values: 'UTF-8', defaultVal: 'Required first', description: 'Sets Unicode encoding for international text and emojis.' },
+            { name: '<meta name="viewport">', values: 'width=device-width, initial-scale=1.0', defaultVal: 'None', description: 'Enables responsive CSS breakpoints on mobile phones.' },
+            { name: '<link rel="stylesheet">', values: 'URL / path', defaultVal: 'None', description: 'Loads external CSS files before painting the page.' },
+          ],
+          attributesTable: [
+            { name: '<meta charset="UTF-8">', description: 'Supports emojis and international characters.', example: '<meta charset="UTF-8" />' },
+            { name: '<meta name="viewport">', description: 'Makes responsive CSS work on mobile.', example: '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Only meta, title, base, link, style, script, noscript, and template tags are valid inside <head>.',
+          },
           codeExample: {
-            html: `<head>\n  <meta charset="UTF-8" />\n  <title>Markup School</title>\n</head>\n<body>\n  <p class="demo-box">Visible content lives in body, settings live in head.</p>\n</body>`,
+            html: `<head>\n  <meta charset="UTF-8" />\n  <title>Markup School</title>\n</head>\n<body>\n  <p class="demo-box">Settings live in head.</p>\n</body>`,
             css: baseCardCss,
           },
         },
@@ -180,15 +364,75 @@ export const html5Chapters1to3 = [
         title: '<title> Browser Tab & SEO Name',
         shortDesc: 'Sets the text shown on browser tabs, bookmarks, and Google results.',
         theory: {
+          defaultDisplay: 'display: none (Browser Tab UI)',
           whatIsIt:
-            'The `<title>` tag lives inside `<head>` and defines the official title of the document shown in browser tabs, bookmark lists, and search engine result headlines.',
+            'The `<title>` element defines the official document title shown in browser tabs, history lists, bookmarks, and search engine result links.',
+          deepTheory: [
+            'Every HTML document must have a single <title> element inside <head>. Even though it does not render inside the page viewport, it is the very first thing screen readers announce when a page finishes loading.',
+            'Search engines display <title> as the clickable headline in search results—keeping titles concise (50–60 characters) and descriptive ("Flexbox Guide | Markup School") dramatically improves click-through rates and tab clarity.',
+            'Only plain text is allowed inside <title>. Any HTML tags placed inside <title> are treated as literal characters rather than formatting.',
+          ],
+          keyTakeaways: [
+            'Required inside <head> for valid HTML5 and good SEO.',
+            'Announced immediately by screen readers upon page navigation.',
+            'Contains plain text only—never nest <span> or <b> inside <title>.',
+          ],
           analogy:
             'It is the title printed on the spine of a book so you can spot the right tab among 20 open ones.',
           explainerType: 'browser-tab',
           explainerProps: { titleDemo: true },
-          attributesTable: [
-            { name: '<title>Text</title>', description: 'Must be plain text inside <head> (no nested HTML tags).', example: '<title>HTML5 Guide | Markup School</title>' },
+          playgroundPresets: [
+            {
+              id: 'good-title',
+              label: 'Descriptive Title',
+              note: 'Clear, scannable tab name + brand.',
+              html: `<div class="tab-mock"><span class="tab-dot"></span><span>CSS Grid Guide | Markup School</span></div>`,
+              css: `.tab-mock { display: inline-flex; align-items: center; gap: 8px; background: #262d37; border: 1px solid #14b8a6; padding: 8px 14px; border-radius: 10px 10px 0 0; font-family: system-ui, sans-serif; font-size: 13px; color: #f8fafc; } .tab-dot { width: 8px; height: 8px; border-radius: 999px; background: #ff6b2b; }`,
+            },
+            {
+              id: 'missing-title',
+              label: 'Missing Title Fallback',
+              note: 'Without <title>, tabs fall back to ugly raw filenames or URLs.',
+              html: `<div class="tab-mock"><span class="tab-dot"></span><span>localhost:5173/index.html</span></div>`,
+              css: `.tab-mock { display: inline-flex; align-items: center; gap: 8px; background: #262d37; border: 1px solid #ef4444; padding: 8px 14px; border-radius: 10px 10px 0 0; font-family: monospace; font-size: 12px; color: #fca5a5; } .tab-dot { width: 8px; height: 8px; border-radius: 999px; background: #ef4444; }`,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic Syntax',
+              description: 'Standard <title> nested inside <head>.',
+              html: `<head>\n  <title>Markup School</title>\n</head>\n<body><p class="demo-box">Tab displays "Markup School".</p></body>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Page + Brand Pattern',
+              description: 'Put the unique page topic first so truncated browser tabs still show what the page is.',
+              html: `<head>\n  <title>Flexbox Layout — Markup School</title>\n</head>\n<body><p class="demo-box">Topic-first title boosts tab readability.</p></body>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Notification Counter Pattern',
+              description: 'Web apps often prepend counts dynamically in document.title.',
+              html: `<head>\n  <title>(3) New Drills | Markup School</title>\n</head>\n<body><p class="demo-box">Users spot unread counts even in pinned tabs.</p></body>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never put HTML tags inside <title>—keep it plain text.',
+              html: `<!-- ✅ Plain text only inside <title> -->\n<head>\n  <title>HTML5 Forms &amp; Validation</title>\n</head>\n<body><p class="demo-box">Clean plain-text title.</p></body>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'Global attributes only', values: 'None specific', defaultVal: 'Plain text content', description: 'Supports only text inside <head>; target 50–60 chars for SEO.' },
+          ],
+          attributesTable: [
+            { name: '<title>Text</title>', description: 'Must be plain text inside <head>.', example: '<title>HTML5 Guide | Markup School</title>' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'In Single Page Apps (like React), update document.title on route changes so browser history stays meaningful.',
+          },
           codeExample: {
             html: `<head>\n  <title>My First Arcade App</title>\n</head>\n<body>\n  <p class="demo-box">Look at the browser tab name!</p>\n</body>`,
             css: baseCardCss,
@@ -229,15 +473,75 @@ export const html5Chapters1to3 = [
         title: '<body> Visible Page Canvas',
         shortDesc: 'Contains every visible heading, image, button, and layout on the page.',
         theory: {
+          defaultDisplay: 'display: block (margin: 8px default)',
           whatIsIt:
-            'The `<body>` tag holds 100% of the visible content in a webpage—headings, paragraphs, images, forms, and navigation. There can only be ONE `<body>` element per document.',
+            'The `<body>` element holds 100% of the visible content in an HTML document—headings, paragraphs, images, forms, and interactive UI.',
+          deepTheory: [
+            'An HTML document may contain only ONE <body> element, placed immediately after </head> inside <html>. Everything the user sees or interacts with on screen belongs inside <body>.',
+            'Crucial browser default: virtually every browser applies a default user-agent style of margin: 8px to <body>! That is why full-bleed navbars or hero banners often show a subtle 8px white/dark gap around the edges until you reset body { margin: 0; } in CSS.',
+            'Styling <body> with a base font-family, background-color, and text color lets those typography settings cascade cleanly down to all child elements.',
+          ],
+          keyTakeaways: [
+            'Only one <body> element per document, positioned after <head>.',
+            'Browsers add an 8px default margin on <body>—reset margin: 0 for edge-to-edge layouts.',
+            'Base font-family, background, and text color set on <body> inherit across the page.',
+          ],
           analogy:
-            'If `<head>` is the backstage control room, `<body>` is the illuminated stage where the show happens.',
+            'If <head> is the backstage control room, <body> is the illuminated stage where the entire show happens.',
           explainerType: 'skeleton-tree',
           explainerProps: { highlight: 'body' },
+          playgroundPresets: [
+            {
+              id: 'reset-margin',
+              label: 'margin: 0 (Full Bleed)',
+              note: 'Resetting browser default 8px body margin lets headers touch the viewport edge.',
+              html: `<div class="hdr">Full-Bleed Top Bar (margin: 0)</div>`,
+              css: `.hdr { background: #ff6b2b; color: white; padding: 12px 16px; font-weight: 800; font-family: system-ui, sans-serif; border-radius: 6px; }`,
+            },
+            {
+              id: 'default-8px',
+              label: 'Default 8px Margin',
+              note: 'Without resetting body margin, an unwanted 8px gap frames the outer edge.',
+              html: `<div class="gap-sim"><div class="hdr">8px Default Gap Around Edge</div></div>`,
+              css: `.gap-sim { padding: 8px; background: #0f172a; border: 1px dashed #ef4444; } .hdr { background: #262d37; color: #f1f5f9; padding: 12px; font-family: system-ui, sans-serif; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Syntax',
+              description: 'Standard placement of <body> right after </head>.',
+              html: `<!DOCTYPE html>\n<html lang="en">\n  <head><title>Stage</title></head>\n  <body>\n    <div class="demo-box">Visible content inside &lt;body&gt;</div>\n  </body>\n</html>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Resetting User-Agent 8px Margin',
+              description: 'Essential CSS reset so navbars and backgrounds span edge-to-edge.',
+              html: `<div class="bar">Edge-to-Edge Banner</div>`,
+              css: `body { margin: 0; font-family: system-ui, sans-serif; }\n.bar { background: #14b8a6; color: #0f172a; padding: 12px 16px; font-weight: 800; }`,
+            },
+            {
+              title: '3. Full-Height Flex/Grid App Shell',
+              description: 'Use min-height: 100vh on body to anchor sticky footers at the bottom.',
+              html: `<div class="app-shell">\n  <main>Content</main>\n  <footer>Pinned Footer</footer>\n</div>`,
+              css: `.app-shell { min-height: 120px; display: flex; flex-direction: column; justify-content: space-between; background: #262d37; padding: 12px; border-radius: 10px; color: #f1f5f9; }\nfooter { color: #14b8a6; font-size: 12px; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never place visible elements outside <body> or inside <head>.',
+              html: `<!-- ✅ Keep all visible UI inside <body> -->\n<head><title>App</title></head>\n<body>\n  <h1 class="demo-box" style="margin:0;font-size:16px">Properly Inside &lt;body&gt;</h1>\n</body>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'User-Agent Default', values: 'display: block; margin: 8px;', defaultVal: '8px margin', description: 'Most CSS resets start with body { margin: 0; }.' },
+          ],
           attributesTable: [
             { name: '<body>...</body>', description: 'Wraps all rendered page elements after <head>.', example: '<body><h1>Welcome</h1></body>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Pair body { margin: 0; min-height: 100vh; } with a clean font-family to establish consistent typography across every component.',
+          },
           codeExample: {
             html: `<!DOCTYPE html>\n<html lang="en">\n  <head><title>Stage</title></head>\n  <body>\n    <div class="demo-box">Everything inside &lt;body&gt; renders on screen!</div>\n  </body>\n</html>`,
             css: baseCardCss,
@@ -287,16 +591,77 @@ export const html5Chapters1to3 = [
         title: '<h1> to <h6> Heading Hierarchy',
         shortDesc: 'Creates a logical outline from main page title (h1) down to h6.',
         theory: {
+          defaultDisplay: 'display: block (font-weight: bold)',
           whatIsIt:
-            'HTML offers six heading levels (`<h1>` through `<h6>`). `<h1>` is the primary topic of the page, `<h2>` marks major sections, and `<h3>` marks subsections.',
+            'HTML provides six semantic heading levels from `<h1>` (most important) down to `<h6>` (least important) to outline your document structure.',
+          deepTheory: [
+            'By default, browsers render <h1> through <h6> as bold block-level elements with descending font sizes (<h1> defaults to 2em ≈ 32px, <h2> to 1.5em ≈ 24px, down to <h6> at 0.67em) plus vertical margin.',
+            'More importantly than visual size, headings build the accessibility outline of your page. Screen reader users frequently press a shortcut key to list all headings and jump straight to the section they want—and search engines weigh <h1>–<h3> heavily when indexing topics.',
+            'Never pick a heading tag just because you want bigger or smaller text, and avoid skipping levels (e.g., jumping from <h1> directly to <h4>). Always adjust visual size with CSS font-size while keeping HTML levels sequential.',
+          ],
+          keyTakeaways: [
+            'Use one clear <h1> per page for the primary title.',
+            'Nest <h2>, <h3>, <h4> sequentially without skipping heading levels.',
+            'Control visual size with CSS font-size rather than choosing wrong heading numbers.',
+          ],
           analogy:
-            'Just like a textbook table of contents: Book Title (`<h1>`), Chapter (`<h2>`), Subtopic (`<h3>`).',
+            'Just like a textbook table of contents: Book Title (<h1>), Chapter (<h2>), Subtopic (<h3>).',
           explainerType: 'text-playground',
           explainerProps: { mode: 'headings' },
+          playgroundPresets: [
+            {
+              id: 'outline',
+              label: 'h1 → h2 → h3 Outline',
+              note: 'Sequential hierarchy builds a clean screen-reader & SEO outline.',
+              html: `<div class="demo-box">\n  <h1 style="margin:0 0 6px;color:#ff6b2b;font-size:24px">h1: CSS3 Mastery</h1>\n  <h2 style="margin:0 0 4px;color:#14b8a6;font-size:18px">h2: Flexbox Layout</h2>\n  <h3 style="margin:0;color:#cbd5e1;font-size:14px">h3: justify-content</h3>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'styled-h2',
+              label: 'Custom CSS Sizing',
+              note: 'Keep semantic <h2> even when styled smaller or larger with CSS.',
+              html: `<div class="demo-box">\n  <h2 style="margin:0;font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#14b8a6">h2 Styled as Small Eyebrow</h2>\n</div>`,
+              css: baseCardCss,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Heading Scale',
+              description: 'Descending importance from h1 to h4.',
+              html: `<div class="demo-box">\n  <h1 style="margin:0 0 4px;font-size:22px">Heading 1</h1>\n  <h2 style="margin:0 0 4px;font-size:18px">Heading 2</h2>\n  <h3 style="margin:0;font-size:15px">Heading 3</h3>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Article Card Hierarchy',
+              description: 'Real-world blog post using h1 for page title and h2 for card titles.',
+              html: `<main class="demo-box">\n  <h1 style="margin:0 0 10px;color:#ff6b2b;font-size:20px">Latest Guides</h1>\n  <article>\n    <h2 style="margin:0 0 4px;font-size:16px">Understanding Flexbox</h2>\n    <p style="margin:0;font-size:13px;color:#94a3b8">Align items on two axes cleanly.</p>\n  </article>\n</main>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Typography Styling with CSS',
+              description: 'Removing default heading margins for tight card spacing.',
+              html: `<h2 class="tight-heading">Tight Card Title</h2>`,
+              css: `.tight-heading { margin: 0; padding: 12px 16px; background: #262d37; border-left: 4px solid #14b8a6; color: #f8fafc; font-size: 18px; border-radius: 6px; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Do not use <p class="big"> for real titles—use <h1>/<h2>.',
+              html: `<!-- ✅ Semantic heading instead of styled <p> -->\n<div class="demo-box">\n  <h2 style="margin:0;color:#14b8a6;font-size:18px">Real Semantic Heading</h2>\n</div>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: '<h1>', values: 'Block, ~2em bold', defaultVal: '1 per page', description: 'Top-level page title.' },
+            { name: '<h2> – <h6>', values: 'Block, 1.5em → 0.67em', defaultVal: 'Sequential', description: 'Nested subsection headings without skipping levels.' },
+          ],
           attributesTable: [
             { name: '<h1>', description: 'Highest importance—use one clear <h1> per page.', example: '<h1>CSS3 Mastery</h1>' },
-            { name: '<h2> – <h6>', description: 'Nested subheadings in sequential order without skipping levels.', example: '<h2>Flexbox</h2>' },
+            { name: '<h2> – <h6>', description: 'Nested subheadings in sequential order.', example: '<h2>Flexbox</h2>' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Every <section> or <article> should ideally begin with a heading (<h2> or <h3>) so the document outline stays crystal clear.',
+          },
           codeExample: {
             html: `<div class="demo-box">\n  <h1 style="margin:0 0 6px;color:#ff6b2b">Main Title (h1)</h1>\n  <h2 style="margin:0;font-size:16px;color:#14b8a6">Section Subtitle (h2)</h2>\n</div>`,
             css: baseCardCss,
@@ -339,15 +704,75 @@ export const html5Chapters1to3 = [
         title: '<p> Paragraph Blocks',
         shortDesc: 'Groups sentences into readable block-level paragraphs with automatic spacing.',
         theory: {
+          defaultDisplay: 'display: block (margin-block: 1em)',
           whatIsIt:
-            'The `<p>` tag defines a paragraph of text. Browsers automatically start each `<p>` on a new line and add vertical margin above and below it.',
+            'The `<p>` tag defines a paragraph of text and is the fundamental building block for readable prose on the web.',
+          deepTheory: [
+            'HTML collapses extra spaces, tabs, and Enter-key newlines inside raw source code down to a single space! Wrapping sentences inside <p>...</p> instructs the browser to render each paragraph as a separate block-level element with top and bottom margins (usually 1em / 16px).',
+            'Because <p> is a block element, it always starts on a new line and stretches across the full available width of its parent container.',
+            'Important HTML parsing rule: <p> can only contain phrasing (inline) content such as text, <span>, <a>, <strong>, or <em>. Putting a <div> or another <p> inside <p> causes the browser to automatically close the first <p> early!',
+          ],
+          keyTakeaways: [
+            'HTML ignores raw newlines/spaces—use <p> to separate paragraphs properly.',
+            'Block-level by default with 1em top/bottom user-agent margin.',
+            'Never nest block tags (<div>, <ul>, <h2>) inside a <p>.',
+          ],
           analogy:
-            'Paragraphs give readers visual breathing room between separate ideas, unlike a wall of raw text.',
+            'Paragraphs give readers visual breathing room between separate ideas, unlike a single unbroken wall of text.',
           explainerType: 'text-playground',
           explainerProps: { mode: 'paragraph' },
-          attributesTable: [
-            { name: 'Block Element', description: 'Always starts on a new line and stretches full container width.', example: '<p>First idea.</p><p>Second idea.</p>' },
+          playgroundPresets: [
+            {
+              id: 'two-p',
+              label: 'Two <p> Blocks',
+              note: 'Browsers automatically add clean 1em vertical spacing between <p> tags.',
+              html: `<div class="demo-box">\n  <p>Paragraph 1 introduces the core HTML concept clearly.</p>\n  <p>Paragraph 2 starts cleanly on a new block line.</p>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'measure',
+              label: 'Readable Line Width (65ch)',
+              note: 'Adding max-width: 65ch + line-height: 1.6 makes paragraphs comfortable to read.',
+              html: `<p class="prose">Setting max-width: 65ch on paragraphs keeps lines between 50–75 characters wide—the sweet spot for human eye tracking.</p>`,
+              css: `.prose { max-width: 48ch; line-height: 1.65; background: #262d37; padding: 14px; border-radius: 10px; color: #e2e8f0; margin: 0; }`,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic Syntax',
+              description: 'Two separate paragraphs rendered with natural block spacing.',
+              html: `<div class="demo-box">\n  <p>First paragraph.</p>\n  <p>Second paragraph.</p>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Whitespace Collapsing Demo',
+              description: 'Extra spaces and line breaks inside one <p> collapse into single spaces.',
+              html: `<p class="demo-box">HTML    ignores\n   extra    spaces\n   and line breaks inside one paragraph.</p>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Styled Typography with CSS',
+              description: 'Ideal line-height and measure (ch units) for long-form reading.',
+              html: `<p class="article-copy">Clean web typography sets line-height to 1.6 and caps paragraph width so eyes never lose track across wide monitors.</p>`,
+              css: `.article-copy { max-width: 55ch; line-height: 1.6; color: #cbd5e1; background: #262d37; padding: 14px; border-radius: 10px; margin: 0; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Do not place block <div> elements inside <p>.',
+              html: `<!-- ✅ Keep inline tags like <span> inside <p> -->\n<p class="demo-box">Use <span style="color:#14b8a6;font-weight:700">&lt;span&gt;</span> inside paragraphs, never &lt;div&gt;.</p>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'Default display', values: 'block', defaultVal: 'margin: 1em 0', description: 'Starts on a new line with top/bottom margin.' },
+          ],
+          attributesTable: [
+            { name: 'Block Element', description: 'Starts on a new line with automatic vertical spacing.', example: '<p>First idea.</p><p>Second idea.</p>' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Resetting p:last-child { margin-bottom: 0; } removes extra trailing space inside padded UI cards.',
+          },
           codeExample: {
             html: `<div class="demo-box">\n  <p>Paragraph one introduces the idea.</p>\n  <p>Paragraph two stays cleanly separated.</p>\n</div>`,
             css: baseCardCss,
@@ -388,15 +813,76 @@ export const html5Chapters1to3 = [
         title: '<span> Inline Text Wrapper',
         shortDesc: 'Targets a single word or phrase inside a line without forcing a line break.',
         theory: {
+          defaultDisplay: 'display: inline',
           whatIsIt:
-            '`<span>` is a neutral inline container. Unlike `<div>` or `<p>`, `<span>` sits seamlessly inside a sentence so you can color or highlight specific words.',
+            '`<span>` is a generic inline container used to hook CSS styles or JavaScript onto a specific phrase inside a sentence.',
+          deepTheory: [
+            'Unlike <div> or <p>, <span> has display: inline by default. It flows horizontally right inside text without creating a line break or disturbing surrounding words.',
+            'Because inline elements ignore explicit width, height, and vertical margin (margin-top / margin-bottom), use <span> strictly for inline text highlights, status badges, or inline icons. If you need to apply width/height or vertical padding cleanly to a badge, switch its CSS to display: inline-block.',
+            '<span> carries zero semantic meaning on its own—so when emphasizing importance or meaning, prefer <strong>, <em>, <mark>, or <code> first.',
+          ],
+          keyTakeaways: [
+            'Inline by default: never breaks text onto a new line.',
+            'Ignores width/height unless styled as display: inline-block.',
+            'Use <span> for styling hooks; prefer <strong>/<em> for semantic meaning.',
+          ],
           analogy:
-            'Think of `<span>` as a yellow highlighter marker dragged over two words in a book—no new paragraph starts.',
+            'Think of <span> as a highlighter marker dragged over two words in a printed book—no new paragraph starts.',
           explainerType: 'text-playground',
           explainerProps: { mode: 'span' },
-          attributesTable: [
-            { name: 'Inline Display', description: 'Flows horizontally inside text without starting a new line.', example: '<p>Earned <span class="xp">+100 XP</span>!</p>' },
+          playgroundPresets: [
+            {
+              id: 'inline-pill',
+              label: 'Inline Highlight',
+              note: 'Flows seamlessly inside the sentence.',
+              html: `<p class="demo-box">Combo active: <span class="pill">2x XP</span> on next solve!</p>`,
+              css: `${baseCardCss} .pill { color: #ff6b2b; font-weight: 800; }`,
+            },
+            {
+              id: 'inline-block',
+              label: 'Badge (inline-block)',
+              note: 'inline-block keeps it inline while respecting padding cleanly.',
+              html: `<p class="demo-box">Server: <span class="badge">ONLINE</span> ready</p>`,
+              css: `${baseCardCss} .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #14b8a6; color: #0f172a; font-size: 11px; font-weight: 800; }`,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic Syntax',
+              description: 'Coloring a single status word inside a paragraph.',
+              html: `<p class="demo-box">Status: <span style="color:#14b8a6;font-weight:700">Online</span></p>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Pill Badge with inline-block',
+              description: 'Adding pill padding and background around an inline status tag.',
+              html: `<p class="demo-box">Build: <span class="pass">PASS</span> in 1.2s</p>`,
+              css: `${baseCardCss}\n.pass { display: inline-block; background: #14b8a6; color: #0f172a; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }`,
+            },
+            {
+              title: '3. Screen Reader Hidden Visually (sr-only)',
+              description: 'Wrapping icon-only context in a <span> for assistive tech.',
+              html: `<button class="icon-btn">⚡ <span class="label">Boost</span></button>`,
+              css: `.icon-btn { background: #262d37; border: 1px solid #343d4b; color: white; padding: 8px 14px; border-radius: 8px; } .label { color: #ff6b2b; font-weight: 700; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Using <div> inside text splits the sentence onto multiple lines; use <span> instead.',
+              html: `<!-- ✅ Inline <span> keeps everything on one line -->\n<p class="demo-box">Earned <span style="color:#ff6b2b;font-weight:800">+100 XP</span> today!</p>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'Default display', values: 'inline', defaultVal: 'inline', description: 'Flows horizontally inside sentences; ignores width/height.' },
+            { name: 'class / data-*', values: 'CSS & JS hooks', defaultVal: 'None', description: 'Primary way to target specific words for styling.' },
+          ],
+          attributesTable: [
+            { name: 'Inline Display', description: 'Flows horizontally inside text without line breaks.', example: '<p>Earned <span class="xp">+100 XP</span>!</p>' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML 4.0+ / HTML5)',
+            proTip: 'If your <span> badge overlaps lines above/below when adding vertical padding, give it display: inline-block.',
+          },
           codeExample: {
             html: `<p class="demo-box">Status: <span style="color:#14b8a6;font-weight:700">Online</span></p>`,
             css: baseCardCss,
@@ -439,16 +925,77 @@ export const html5Chapters1to3 = [
         title: '<strong> Importance & <em> Emphasis',
         shortDesc: 'Conveys semantic urgency (strong) and vocal stress (em) for readers.',
         theory: {
+          defaultDisplay: 'display: inline (bold / italic)',
           whatIsIt:
-            '`<strong>` marks text with strong importance (bold by default), while `<em>` marks emphasized words that change sentence tone (italic by default).',
+            '`<strong>` marks text with strong importance or urgency, while `<em>` marks emphasized words that alter the spoken meaning of a sentence.',
+          deepTheory: [
+            'At first glance, <strong> looks identical to <b> (font-weight: bold) and <em> looks identical to <i> (font-style: italic). The crucial difference is semantic meaning.',
+            'Screen readers and accessibility APIs treat <strong> as high urgency ("Warning: never commit .env") and <em> as vocal stress ("Make sure you test THIS rule"). By contrast, <b> and <i> are purely stylistic tags with no semantic stress.',
+            'You can still customize <strong> and <em> freely in CSS (for instance, coloring <strong> in orange #FF6B2B or adding an underline) while preserving their meaning for assistive technology.',
+          ],
+          keyTakeaways: [
+            'Prefer <strong> over <b> for urgent warnings or key takeaways.',
+            'Prefer <em> over <i> when stress emphasis changes sentence meaning.',
+            'Both are inline elements that can be styled freely via CSS.',
+          ],
           analogy:
-            '`<strong>` is a bold warning sign ("Warning: Hot!"); `<em>` is vocal inflection ("I did *not* say that").',
+            '<strong> is a bold red warning sign ("Danger: High Voltage"); <em> is vocal emphasis ("I asked for CSS, not C++").',
           explainerType: 'text-playground',
           explainerProps: { mode: 'emphasis' },
-          attributesTable: [
-            { name: '<strong>', description: 'High importance; preferred over purely visual <b>.', example: '<strong>Save before exiting.</strong>' },
-            { name: '<em>', description: 'Stress emphasis; preferred over purely visual <i>.', example: 'Do <em>not</em> skip DOCTYPE.' },
+          playgroundPresets: [
+            {
+              id: 'semantic',
+              label: 'Semantic <strong> & <em>',
+              note: 'Clear importance + vocal emphasis with Arcade color accents.',
+              html: `<p class="demo-box"><strong class="warn">Warning:</strong> Never push <em>private</em> API keys to GitHub.</p>`,
+              css: `${baseCardCss} .warn { color: #ff6b2b; } em { color: #14b8a6; }`,
+            },
+            {
+              id: 'nested',
+              label: 'Nested Urgency',
+              note: 'Nesting <strong> inside <strong> increases relative importance.',
+              html: `<p class="demo-box">Before submitting, <strong>check <em>every</em> rule carefully</strong>.</p>`,
+              css: baseCardCss,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic Syntax',
+              description: 'Combining strong urgency and em stress in one warning.',
+              html: `<p class="demo-box"><strong>Warning:</strong> Never push <em>.env</em> secrets!</p>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Styled Warning Callout',
+              description: 'Adding color to <strong> without losing bold semantics.',
+              html: `<div class="demo-box"><strong style="color:#ff6b2b">Pro Tip:</strong> Save early, test often.</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Contrasting Meaning with <em>',
+              description: 'Moving <em> shifts which word the reader stresses.',
+              html: `<p class="demo-box">She built the <em>entire</em> grid in 4 lines of CSS.</p>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Avoid <b>/<i> when you actually mean importance or emphasis.',
+              html: `<!-- ✅ Semantic tags communicate intent -->\n<p class="demo-box"><strong>Important:</strong> Practice <em>daily</em>.</p>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: '<strong>', values: 'Inline, font-weight: bold', defaultVal: 'Urgency / Importance', description: 'Semantic strong importance.' },
+            { name: '<em>', values: 'Inline, font-style: italic', defaultVal: 'Vocal stress', description: 'Semantic emphasis that alters sentence inflection.' },
+          ],
+          attributesTable: [
+            { name: '<strong>', description: 'High importance; preferred over <b>.', example: '<strong>Save before exiting.</strong>' },
+            { name: '<em>', description: 'Stress emphasis; preferred over <i>.', example: 'Do <em>not</em> skip DOCTYPE.' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Reserve <i> for technical terms, book titles, or icons, and use <em> for actual sentence emphasis.',
+          },
           codeExample: {
             html: `<p class="demo-box"><strong>Warning:</strong> Never push <em>.env</em> secrets!</p>`,
             css: baseCardCss,
@@ -499,18 +1046,79 @@ export const html5Chapters1to3 = [
         title: '<br> Line Breaks & <hr> Dividers',
         shortDesc: 'Void elements for poem/address line breaks (<br>) and thematic breaks (<hr>).',
         theory: {
+          defaultDisplay: 'Void Elements (No Closing Tag)',
           whatIsIt:
-            '`<br>` inserts a single line break inside a block (ideal for addresses or poems), while `<hr>` creates a thematic horizontal divider between sections. Both are void tags (no closing tag).',
+            '`<br>` forces a single line break inside text (for addresses or poetry), while `<hr>` draws a thematic horizontal divider between sections.',
+          deepTheory: [
+            'Both <br> and <hr> are HTML void elements: they carry no inner content and must never have closing tags like </br> or </hr>.',
+            'Use <br> ONLY where line breaks are actually part of the content—such as postal addresses, signatures, or poems. Never stack <br><br><br> to create vertical whitespace between cards; use CSS margin or Flexbox gap instead so spacing adapts responsively.',
+            '<hr> represents a thematic break (scene shift or topic transition) and renders as a 1px inset line by default, which you can customize cleanly with border: 0; border-top: 1px solid #343d4b;.',
+          ],
+          keyTakeaways: [
+            'Void tags: never write </br> or </hr>.',
+            'Save <br> for addresses & poems—use CSS margin/gap for layout spacing.',
+            'Style <hr> cleanly using border-top rather than default browser 3D bevels.',
+          ],
           analogy:
-            '`<br>` is pressing Shift+Enter inside a stanza; `<hr>` is a scene-change divider line in a book.',
+            '<br> is pressing Shift+Enter inside a poem stanza; <hr> is a printed divider line marking a scene change.',
           explainerType: 'text-playground',
           explainerProps: { mode: 'breaks' },
+          playgroundPresets: [
+            {
+              id: 'address',
+              label: 'Postal Address + Divider',
+              note: 'Ideal semantic use of <br> and styled <hr>.',
+              html: `<div class="demo-box">\n  Markup Studio<br />221B Web Ave, CA\n  <hr class="div" />\n  Open 24/7 Arcade\n</div>`,
+              css: `${baseCardCss} .div { border: 0; border-top: 1px solid #14b8a6; margin: 10px 0; }`,
+            },
+            {
+              id: 'poem',
+              label: 'Poetry Stanza',
+              note: 'Line breaks are part of the poem structure.',
+              html: `<p class="demo-box">HTML builds the bones,<br />CSS paints the glow,<br />Grid aligns the rows.</p>`,
+              css: baseCardCss,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Syntax',
+              description: 'Address line break paired with a horizontal rule.',
+              html: `<div class="demo-box">\n  Markup School HQ<br />San Francisco, CA\n  <hr style="border:0;border-top:1px solid #343d4b;margin:10px 0" />\n  Open 24/7 Arcade\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Styled Glowing <hr> Divider',
+              description: 'Turning default gray <hr> into a sleek gradient divider.',
+              html: `<div class="demo-box">Section A<hr class="glow-hr" />Section B</div>`,
+              css: `${baseCardCss}\n.glow-hr { border: 0; height: 2px; background: linear-gradient(90deg, #ff6b2b, #14b8a6); margin: 12px 0; border-radius: 999px; }`,
+            },
+            {
+              title: '3. Poetry with <br>',
+              description: 'Preserving intentional stanza line breaks inside a single <p>.',
+              html: `<p class="demo-box">Roses are #EF4444,<br />Violets are #14B8A6,<br />Flexbox centers cleanly.</p>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never stack <br><br> for spacing—use CSS margin or gap.',
+              html: `<!-- ✅ Use Flex gap instead of <br><br> -->\n<div style="display:flex;flex-direction:column;gap:12px">\n  <div class="demo-box">Card 1</div>\n  <div class="demo-box">Card 2</div>\n</div>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: '<br> / <br />', values: 'Void element', defaultVal: 'Line break', description: 'Inserts a single line break inside text.' },
+            { name: '<hr> / <hr />', values: 'Void, block', defaultVal: '1px inset border', description: 'Thematic break between topic sections.' },
+          ],
           attributesTable: [
             { name: '<br />', description: 'Single line break inside addresses/poems (void tag).', example: '221B Baker St<br />London' },
             { name: '<hr />', description: 'Thematic horizontal rule separating topics.', example: '<hr />' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'In JSX/React you must write self-closing <br /> and <hr />, whereas standard HTML5 accepts both <br> and <br />.',
+          },
           codeExample: {
-            html: `<div class="demo-box">\n  Markup School HQ<br />San Francisco, CA\n  <hr style="border-color:#343d4b;margin:10px 0" />\n  Open 24/7 Arcade\n</div>`,
+            html: `<div class="demo-box">\n  Markup Studio<br />San Francisco, CA\n  <hr style="border:0;border-top:1px solid #343d4b;margin:10px 0" />\n  Open 24/7 Arcade\n</div>`,
             css: baseCardCss,
           },
         },
@@ -558,17 +1166,80 @@ export const html5Chapters1to3 = [
         title: '<a> Anchor Hyperlinks',
         shortDesc: 'Connects pages and external sites safely with href, target, and rel.',
         theory: {
+          defaultDisplay: 'display: inline (blue underlined, cursor: pointer)',
           whatIsIt:
-            'The `<a>` (anchor) tag turns text or buttons into clickable links pointing to another URL via `href`. Adding `target="_blank"` opens a new browser tab, and `rel="noopener noreferrer"` secures it.',
+            'The `<a>` (anchor) tag creates clickable hyperlinks to other webpages, page sections (`#id`), email clients (`mailto:`), or downloadable files.',
+          deepTheory: [
+            'An <a> element only behaves as an interactive, keyboard-focusable link when it includes an href attribute. Without href, <a> is just an inert placeholder with no Tab focus or Enter-key trigger.',
+            'By default, browsers render links with an underline and cursor: pointer. When linking to external websites with target="_blank" (new tab), ALWAYS include rel="noopener noreferrer" so the opened tab cannot access window.opener on your original page.',
+            'For accessibility, write descriptive link text ("Read CSS Grid Guide") instead of vague phrases like "Click here", because screen reader users often scan a list of links out of context.',
+          ],
+          keyTakeaways: [
+            'Always include href—use <button> instead of <a> for JS-only actions without URLs.',
+            'Pair target="_blank" with rel="noopener noreferrer" for tab isolation security.',
+            'Support mailto:, tel:, #anchor-id, and download attributes natively.',
+          ],
           analogy:
-            'Think of `<a>` as a portal door—`href` is the destination address, and `target="_blank"` decides whether it opens in a brand-new window.',
+            'Think of <a> as a portal door—href is the destination address, and target="_blank" decides whether it opens in a brand-new window.',
           explainerType: 'browser-tab',
           explainerProps: { anchorDemo: true },
+          playgroundPresets: [
+            {
+              id: 'external-safe',
+              label: 'External Safe Link',
+              note: 'Opens new tab safely with rel="noopener noreferrer".',
+              html: `<div class="demo-box"><a class="btn-link" href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer">Open MDN Docs ↗</a></div>`,
+              css: `${baseCardCss} .btn-link { color: #ff6b2b; font-weight: 700; text-decoration: none; }`,
+            },
+            {
+              id: 'pill-cta',
+              label: 'Button-Styled Link',
+              note: 'Adding display: inline-block + text-decoration: none turns <a> into a clean button.',
+              html: `<div class="demo-box"><a class="cta-link" href="#start">Start CSS3 Track →</a></div>`,
+              css: `${baseCardCss} .cta-link { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #14b8a6; color: #0f172a; font-weight: 800; text-decoration: none; }`,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic External Link',
+              description: 'Opens an external URL safely in a new tab.',
+              html: `<div class="demo-box">\n  <a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer" style="color:#ff6b2b;font-weight:700">Visit MDN Docs ↗</a>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. In-Page Jump (#anchor) & Email',
+              description: 'Use #id to scroll to sections or mailto: to open email.',
+              html: `<div class="demo-box" style="display:flex;gap:14px">\n  <a href="#chapter-2" style="color:#14b8a6">Jump to Chapter 2</a>\n  <a href="mailto:hello@markupschool.dev" style="color:#ff6b2b">Email Support</a>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Styled CTA Button Link',
+              description: 'Keep navigation as <a> (not <button>) and style it like a button.',
+              html: `<a class="nav-cta" href="#docs">Explore Reference</a>`,
+              css: `.nav-cta { display: inline-block; padding: 10px 18px; border-radius: 10px; background: #ff6b2b; color: white; font-weight: 700; text-decoration: none; font-family: system-ui, sans-serif; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Always include rel="noopener noreferrer" with target="_blank".',
+              html: `<!-- ✅ Secure external new-tab link -->\n<div class="demo-box">\n  <a href="https://web.dev" target="_blank" rel="noopener noreferrer" style="color:#14b8a6">Web.dev Docs ↗</a>\n</div>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'href', values: 'URL, #id, mailto:, tel:', defaultVal: 'Required', description: 'Destination target of the hyperlink.' },
+            { name: 'target', values: '_self | _blank | _parent | _top', defaultVal: '_self', description: '_blank opens in a new browser tab.' },
+            { name: 'rel', values: 'noopener noreferrer', defaultVal: 'None', description: 'Security protection required alongside target="_blank".' },
+            { name: 'download', values: 'filename (optional)', defaultVal: 'None', description: 'Prompts browser to download instead of navigating.' },
+          ],
           attributesTable: [
             { name: 'href', description: 'Destination URL, page path, or #section-id.', example: 'href="https://web.dev"' },
-            { name: 'target="_blank"', description: 'Opens the link in a new browser tab instead of replacing the current page.', example: 'target="_blank"' },
-            { name: 'rel="noopener noreferrer"', description: 'Blocks window.opener hijacking and hides referrer headers.', example: 'rel="noopener noreferrer"' },
+            { name: 'target="_blank"', description: 'Opens the link in a new browser tab.', example: 'target="_blank"' },
+            { name: 'rel="noopener noreferrer"', description: 'Blocks window.opener hijacking and hides referrer.', example: 'rel="noopener noreferrer"' },
           ],
+          browserSupport: {
+            support: 'All browsers (HTML 2.0+ / HTML5)',
+            proTip: 'Rule of thumb: Links go somewhere (<a href="...">); Actions do something (<button onClick>).',
+          },
           codeExample: {
             html: `<div class="demo-box">\n  <a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer" style="color:#ff6b2b;font-weight:700">Visit MDN Docs ↗</a>\n</div>`,
             css: baseCardCss,
@@ -612,17 +1283,80 @@ export const html5Chapters1to3 = [
         title: '<img> Images, alt Text & Sizing',
         shortDesc: 'Embeds images cleanly with alt descriptions and intrinsic width/height.',
         theory: {
+          defaultDisplay: 'display: inline-block (replaced void element)',
           whatIsIt:
-            'The `<img>` void tag embeds raster or SVG graphics via `src`. Always include `alt` so screen readers and slow connections understand the image, plus `width` & `height` to stop layout jumping.',
+            'The `<img>` void tag embeds raster or vector images (PNG, JPEG, WebP, AVIF, SVG) into a webpage via the `src` attribute.',
+          deepTheory: [
+            'Because <img> is a void element, it has no closing tag. Browsers treat it as a "replaced element" whose natural dimensions come from the image file—until the image finishes downloading, the browser may not know how tall it is unless you specify width and height attributes!',
+            'Setting width and height reserves the exact aspect ratio immediately so text underneath never jumps around (preventing Cumulative Layout Shift / CLS). In CSS, adding max-width: 100%; height: auto; keeps images responsive inside narrower cards.',
+            'Every informative <img> must include a descriptive alt attribute for screen readers and broken-image fallbacks. For purely decorative flourishes, use alt="" (empty string) so screen readers skip them gracefully.',
+          ],
+          keyTakeaways: [
+            'Always provide meaningful alt text (or alt="" if purely decorative).',
+            'Include width and height attributes to prevent layout jumping (CLS).',
+            'Add loading="lazy" on below-the-fold images for faster page loads.',
+          ],
           analogy:
-            '`alt` is the museum placard beneath a painting—if the lights go out, visitors can still read what is depicted.',
+            'alt is the museum placard beneath a painting—if the room goes dark, visitors can still read what is depicted.',
           explainerType: 'image-box',
           explainerProps: { mode: 'img' },
+          playgroundPresets: [
+            {
+              id: 'clean-img',
+              label: 'Accessible + Sized',
+              note: 'Explicit width/height + descriptive alt + rounded border.',
+              html: `<div class="demo-box" style="display:flex;align-items:center;gap:12px">\n  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%2314B8A6'/%3E%3C/svg%3E" alt="Teal badge icon" width="64" height="64" />\n  <span>Zero Layout Shift + Screen Reader Ready</span>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'broken-fallback',
+              label: 'Broken src + alt Fallback',
+              note: 'When an image URL fails, browsers render the alt text cleanly.',
+              html: `<div class="demo-box">\n  <img src="/missing.png" alt="Markup School Arcade Trophy" width="64" height="64" />\n</div>`,
+              css: baseCardCss,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Accessible Image',
+              description: 'Minimum compliant <img> with src, alt, width, and height.',
+              html: `<div class="demo-box">\n  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%2314B8A6'/%3E%3C/svg%3E" alt="Teal badge" width="64" height="64" />\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Responsive Fluid Image + object-fit',
+              description: 'Prevents wide images from overflowing narrow cards without stretching.',
+              html: `<div class="demo-box" style="width:200px">\n  <img class="cover-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='120'%3E%3Crect width='300' height='120' fill='%23FF6B2B'/%3E%3C/svg%3E" alt="Wide orange banner" />\n</div>`,
+              css: `${baseCardCss}\n.cover-img { display: block; width: 100%; height: 80px; object-fit: cover; border-radius: 8px; }`,
+            },
+            {
+              title: '3. Lazy-Loaded Gallery Image',
+              description: 'Defers off-screen downloads until the user scrolls near them.',
+              html: `<div class="demo-box">\n  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%23FF6B2B'/%3E%3C/svg%3E" alt="Lazy orange icon" width="64" height="64" loading="lazy" />\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never omit alt or write "image of..."—describe the content concisely.',
+              html: `<!-- ✅ Concise alt without redundant "image of" -->\n<div class="demo-box">\n  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Ccircle cx='24' cy='24' r='24' fill='%2314B8A6'/%3E%3C/svg%3E" alt="Online status indicator" width="48" height="48" />\n</div>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'src', values: 'URL or data URI', defaultVal: 'Required', description: 'Image source path.' },
+            { name: 'alt', values: 'Descriptive text or ""', defaultVal: 'Required', description: 'Text alternative for screen readers & failed loads.' },
+            { name: 'width / height', values: 'Integer pixels', defaultVal: 'Intrinsic size', description: 'Reserves aspect ratio to stop layout shift.' },
+            { name: 'loading', values: 'eager | lazy', defaultVal: 'eager', description: 'Defers below-the-fold image fetching.' },
+          ],
           attributesTable: [
             { name: 'src', description: 'Image URL or relative file path.', example: 'src="logo.svg"' },
-            { name: 'alt', description: 'Accessible text description read by screen readers.', example: 'alt="Arcade trophy icon"' },
-            { name: 'width / height', description: 'Reserves exact aspect ratio before download finishes.', example: 'width="64" height="64"' },
+            { name: 'alt', description: 'Accessible text description for screen readers.', example: 'alt="Arcade trophy icon"' },
+            { name: 'width / height', description: 'Reserves exact aspect ratio before download.', example: 'width="64" height="64"' },
           ],
+          browserSupport: {
+            support: 'All browsers (loading="lazy" supported in 96%+ browsers)',
+            proTip: 'Add img { display: block; max-width: 100%; } in your base CSS to eliminate the tiny 4px baseline gap under inline images.',
+          },
           codeExample: {
             html: `<div class="demo-box">\n  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%2314B8A6'/%3E%3C/svg%3E" alt="Teal badge" width="64" height="64" />\n</div>`,
             css: baseCardCss,
@@ -675,17 +1409,79 @@ export const html5Chapters1to3 = [
         title: 'Native <video> & <audio> Players',
         shortDesc: 'Streams media directly in the browser without third-party plugins.',
         theory: {
+          defaultDisplay: 'display: inline-block (replaced media element)',
           whatIsIt:
-            'HTML5 introduced native `<video>` and `<audio>` tags. Adding the `controls` boolean attribute renders play/pause, volume, and timeline scrubbers automatically.',
+            'HTML5 `<video>` and `<audio>` embed native browser-powered media players with built-in play, pause, timeline scrubbing, and volume controls.',
+          deepTheory: [
+            'Before HTML5, playing video required insecure third-party plugins like Flash. Now <video> and <audio> render native hardware-accelerated players directly inside the DOM.',
+            'Adding the boolean `controls` attribute displays the browser’s native playbar. Without `controls`, a <video> appears as a static silent frame unless controlled via JavaScript.',
+            'Modern browsers enforce strict autoplay policies: `autoplay` is blocked unless the media is also `muted` (`<video autoplay muted loop playsinline>`). Always provide fallback text or multiple `<source>` formats inside the tags.',
+          ],
+          keyTakeaways: [
+            'Include `controls` so users can play, pause, and adjust volume.',
+            'Use `<source src="..." type="video/mp4">` for format fallbacks.',
+            'Autoplaying background videos require `muted` + `playsinline`.',
+          ],
           analogy:
-            'Instead of installing external Flash players, the browser ships with a built-in media deck.',
+            'Instead of installing external media software, the browser ships with a built-in media deck.',
           explainerType: 'image-box',
           explainerProps: { mode: 'media' },
+          playgroundPresets: [
+            {
+              id: 'video-controls',
+              label: '<video controls>',
+              note: 'Displays native player controls and dark poster stage.',
+              html: `<div class="demo-box"><video controls width="240" height="100" style="background:#0f172a;border-radius:8px"></video></div>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'audio-controls',
+              label: '<audio controls>',
+              note: 'Renders compact native audio player bar.',
+              html: `<div class="demo-box"><audio controls style="width:100%"></audio></div>`,
+              css: baseCardCss,
+            },
+          ],
+          examples: [
+            {
+              title: '1. Basic Video with Controls',
+              description: 'Minimum interactive <video> player.',
+              html: `<div class="demo-box">\n  <video controls width="240" height="100" style="background:#0f172a;border-radius:8px"></video>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Multi-Source Fallback',
+              description: 'Provide WebM + MP4 sources plus fallback text.',
+              html: `<div class="demo-box">\n  <video controls width="240" height="100" style="background:#0f172a;border-radius:8px">\n    <source src="demo.webm" type="video/webm" />\n    <source src="demo.mp4" type="video/mp4" />\n    Your browser does not support HTML5 video.\n  </video>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Native Audio Player',
+              description: 'Podcast or synth clip player with preload="metadata".',
+              html: `<div class="demo-box">\n  <audio controls preload="metadata" style="width:100%"></audio>\n</div>`,
+              css: baseCardCss,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never set autoplay without muted—browsers block unmuted autoplay.',
+              html: `<!-- ✅ Muted + playsinline for ambient background video -->\n<div class="demo-box">\n  <video autoplay muted loop playsinline width="220" height="80" style="background:#0f172a;border-radius:8px"></video>\n</div>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'controls', values: 'Boolean', defaultVal: 'Off', description: 'Shows play/pause, scrubber, and volume UI.' },
+            { name: 'muted / loop', values: 'Boolean', defaultVal: 'Off', description: 'Mutes sound (required for autoplay) or loops playback.' },
+            { name: 'poster', values: 'Image URL', defaultVal: 'First frame', description: 'Thumbnail image shown before video starts playing.' },
+            { name: 'preload', values: 'none | metadata | auto', defaultVal: 'metadata', description: 'Controls how much media buffers upfront.' },
+          ],
           attributesTable: [
             { name: 'controls', description: 'Displays built-in play/pause, volume, and progress bar.', example: '<video controls width="260">' },
-            { name: 'muted / loop', description: 'Mutes audio (required for autoplay) or repeats playback.', example: '<video autoplay muted loop>' },
-            { name: '<source>', description: 'Provides multiple format fallbacks (.mp4, .webm).', example: '<source src="clip.mp4" type="video/mp4" />' },
+            { name: 'muted / loop', description: 'Mutes audio (required for autoplay) or repeats.', example: '<video autoplay muted loop>' },
           ],
+          browserSupport: {
+            support: 'All modern browsers (HTML5)',
+            proTip: 'Always add poster="thumb.jpg" on <video> so users see a crisp preview frame immediately instead of a black box.',
+          },
           codeExample: {
             html: `<div class="demo-box">\n  <audio controls></audio>\n</div>`,
             css: baseCardCss,
@@ -727,17 +1523,80 @@ export const html5Chapters1to3 = [
         title: '<iframe> Embedded Sandboxes',
         shortDesc: 'Embeds maps, videos, or isolated HTML previews inside your page.',
         theory: {
+          defaultDisplay: 'display: inline-block (300×150px default)',
           whatIsIt:
-            'An `<iframe>` (inline frame) embeds another independent HTML document inside your current page—the exact technique Markup School uses to isolate your live CSS sandbox!',
+            'An `<iframe>` (inline frame) embeds a separate, independent HTML document directly inside your webpage—isolated with its own CSS cascade and window context.',
+          deepTheory: [
+            'By default, browsers give every <iframe> a 300px × 150px box and a 2px inset border—so you almost always style width, height, and border: 0 in CSS.',
+            'You can load external embeds via src="https://..." OR pass an inline HTML string via srcdoc="...". In Markup School, your live code preview runs inside a sandboxed <iframe sandbox="allow-same-origin"> so your experiment CSS never leaks into the main app!',
+            'Accessibility & security: always give every <iframe> a clear title attribute for screen readers, add loading="lazy" on embeds further down the page, and restrict untrusted third-party embeds using the sandbox attribute.',
+          ],
+          keyTakeaways: [
+            'Creates an isolated nested browsing context (CSS does not leak across frames).',
+            'Always set a descriptive title="..." attribute for screen readers.',
+            'Use sandbox="..." to lock down scripts, forms, or popups on untrusted embeds.',
+          ],
           analogy:
             'It is a picture-in-picture window inside your browser tab, running in its own sealed room.',
           explainerType: 'browser-tab',
           explainerProps: { iframeDemo: true },
-          attributesTable: [
-            { name: 'src / srcdoc', description: 'URL or inline HTML string to display inside the frame.', example: 'srcdoc="<p>Hi</p>"' },
-            { name: 'title', description: 'Required accessibility label describing the embedded frame.', example: 'title="Live Preview"' },
-            { name: 'sandbox', description: 'Restricts scripts, popups, and forms inside untrusted frames.', example: 'sandbox="allow-same-origin"' },
+          playgroundPresets: [
+            {
+              id: 'srcdoc-preview',
+              label: 'Inline srcdoc Sandbox',
+              note: 'Renders isolated HTML without external network requests.',
+              html: `<iframe title="Inline Demo" srcdoc="<body style='margin:0;padding:12px;background:#1e232a;color:#14b8a6;font-family:sans-serif'>Isolated &lt;iframe&gt; DOM!</body>" style="width:100%;height:70px;border:1px solid #14b8a6;border-radius:10px"></iframe>`,
+              css: baseCardCss,
+            },
+            {
+              id: 'sandbox-locked',
+              label: 'sandbox="" Security',
+              note: 'Strips script execution inside untrusted frames.',
+              html: `<iframe title="Sandboxed Frame" sandbox="allow-same-origin" srcdoc="<body style='margin:0;padding:12px;background:#262d37;color:#ff6b2b;font-family:monospace'>Scripts disabled safely</body>" style="width:100%;height:70px;border:1px solid #ff6b2b;border-radius:10px"></iframe>`,
+              css: baseCardCss,
+            },
           ],
+          examples: [
+            {
+              title: '1. Basic Accessible <iframe>',
+              description: 'Inline srcdoc frame with explicit title and clean border.',
+              html: `<iframe title="Mini Frame" srcdoc="<body style='background:#1e232a;color:#14b8a6;font-family:sans-serif;padding:12px'>Isolated Frame!</body>" style="width:100%;height:70px;border:1px solid #343d4b;border-radius:8px"></iframe>`,
+              css: baseCardCss,
+            },
+            {
+              title: '2. Sandboxed Untrusted Preview',
+              description: 'Adding sandbox restricts scripts and top-level navigation.',
+              html: `<iframe title="Safe Preview" sandbox="" srcdoc="<p style='color:#f1f5f9;font-family:sans-serif'>Zero scripts allowed here.</p>" style="width:100%;height:65px;border:1px solid #343d4b;border-radius:8px;background:#1e232a"></iframe>`,
+              css: baseCardCss,
+            },
+            {
+              title: '3. Responsive 16:9 Video Wrapper',
+              description: 'Using CSS aspect-ratio: 16 / 9 so embedded videos resize cleanly.',
+              html: `<iframe class="embed-16-9" title="Responsive Embed" srcdoc="<body style='margin:0;display:grid;place-items:center;height:100%;background:#1e232a;color:#ff6b2b;font-family:sans-serif'>16:9 Responsive Frame</body>"></iframe>`,
+              css: `.embed-16-9 { width: 220px; aspect-ratio: 16 / 9; border: 1px solid #343d4b; border-radius: 10px; }`,
+            },
+            {
+              title: '4. Common Mistake vs. Best Practice',
+              description: 'Never omit title on an <iframe>—screen readers rely on it.',
+              html: `<!-- ✅ Always provide a clear title attribute -->\n<iframe title="Live CSS Preview" srcdoc="<p style='color:#14b8a6'>Labeled Frame</p>" style="width:100%;height:60px;border:1px solid #14b8a6;border-radius:8px;background:#1e232a"></iframe>`,
+              css: baseCardCss,
+            },
+          ],
+          attributes: [
+            { name: 'src / srcdoc', values: 'URL or HTML string', defaultVal: 'None', description: 'Loads an external URL or inline HTML snippet.' },
+            { name: 'title', values: 'Descriptive text', defaultVal: 'Required (a11y)', description: 'Identifies the embedded frame for assistive technologies.' },
+            { name: 'sandbox', values: 'allow-same-origin | allow-scripts | ""', defaultVal: 'Unrestricted', description: 'Security boundary limiting frame capabilities.' },
+            { name: 'loading', values: 'eager | lazy', defaultVal: 'eager', description: 'Delays loading off-screen embeds.' },
+          ],
+          attributesTable: [
+            { name: 'src / srcdoc', description: 'URL or inline HTML string to display.', example: 'srcdoc="<p>Hi</p>"' },
+            { name: 'title', description: 'Required accessibility label describing the frame.', example: 'title="Live Preview"' },
+            { name: 'sandbox', description: 'Restricts scripts and popups inside frames.', example: 'sandbox="allow-same-origin"' },
+          ],
+          browserSupport: {
+            support: 'All browsers (HTML 4.0+ / HTML5)',
+            proTip: 'Remember that some external sites (like google.com) block embedding via X-Frame-Options / CSP headers—not a bug in your HTML!',
+          },
           codeExample: {
             html: `<iframe title="Mini Frame" srcdoc="<body style='background:#1e232a;color:#14b8a6;font-family:sans-serif;padding:12px'>Isolated Frame!</body>" style="width:100%;height:70px;border:1px solid #343d4b;border-radius:8px"></iframe>`,
             css: baseCardCss,
