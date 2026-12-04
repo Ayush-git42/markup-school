@@ -63,7 +63,6 @@ const ARENA_HUB_CATEGORIES = [
 export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge }) {
   const { user, userProfile } = useAuth();
   const [notifyJs, setNotifyJs] = useState(false);
-  const [jsTooltipOpen, setJsTooltipOpen] = useState(false);
   const [activeHubCategory, setActiveHubCategory] = useState(null);
   const [customDrillOpen, setCustomDrillOpen] = useState(false);
 
@@ -195,7 +194,7 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
           {TRACKS.map((track, idx) => {
             const Icon = TRACK_ICONS[track.id] || Code2;
             const total = track.lessons.length;
@@ -210,11 +209,17 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
                   animate={{ opacity: 1, y: 0 }}
                   whileHover={{ y: -6 }}
                   transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-                  onMouseEnter={() => setJsTooltipOpen(true)}
-                  onMouseLeave={() => setJsTooltipOpen(false)}
-                  className="relative rounded-2xl bg-[#262D37]/80 border border-[#343D4B] hover:border-amber-400/50 p-6 flex flex-col justify-between gap-5 overflow-hidden select-none group transition-colors"
+                  className="relative h-full rounded-2xl bg-[#262D37]/80 border border-[#343D4B] hover:border-amber-400/60 p-6 shadow-arcade flex flex-col justify-between gap-5 overflow-hidden select-none group transition-colors"
                 >
-                  <div className="space-y-3">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    style={{
+                      boxShadow:
+                        'inset 0 0 28px rgba(251, 191, 36, 0.14), 0 0 24px rgba(251, 191, 36, 0.12)',
+                    }}
+                  />
+                  <div className="relative space-y-3">
                     <div className="flex items-center justify-between">
                       <motion.div
                         animate={{ rotate: [0, 4, -4, 0] }}
@@ -239,23 +244,13 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
                     </div>
                   </div>
 
-                  {jsTooltipOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="rounded-xl bg-[#1E232A] border border-amber-400/35 px-3 py-2 text-[11px] font-mono text-amber-200"
-                    >
-                      Preview: DOM Events, Async Fetch &amp; Array Drills coming next!
-                    </motion.div>
-                  )}
-
                   <button
                     type="button"
                     onClick={() => {
                       soundEngine.playClick();
                       setNotifyJs((prev) => !prev);
                     }}
-                    className={`w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
+                    className={`relative w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
                       notifyJs
                         ? 'bg-[#14B8A6]/15 border-[#14B8A6] text-[#14B8A6]'
                         : 'bg-[#1E232A] border-[#343D4B] text-slate-300 hover:border-amber-400/50'
@@ -290,7 +285,7 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
                   soundEngine.playClick();
                   onOpenTrack(track.id);
                 }}
-                className="relative text-left rounded-2xl bg-[#262D37] border border-[#343D4B] hover:border-[#FF6B2B]/80 p-6 shadow-arcade flex flex-col justify-between gap-5 transition-colors group overflow-hidden"
+                className="relative h-full text-left rounded-2xl bg-[#262D37] border border-[#343D4B] hover:border-[#FF6B2B]/80 p-6 shadow-arcade flex flex-col justify-between gap-5 transition-colors group overflow-hidden"
               >
                 <div
                   aria-hidden="true"
