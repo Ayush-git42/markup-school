@@ -112,7 +112,7 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="rounded-2xl bg-[#262D37]/80 backdrop-blur-md border border-[#343D4B] p-6 sm:p-8 shadow-arcade grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden"
+        className="rounded-2xl bg-[#262D37]/80 backdrop-blur-md border border-[#343D4B] p-6 sm:p-8 shadow-arcade grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-visible"
       >
         <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
