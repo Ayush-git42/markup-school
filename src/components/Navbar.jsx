@@ -4,7 +4,7 @@ import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 import soundEngine from '../utils/soundEngine';
 
-export default function Navbar() {
+export default function Navbar({ onLogoClick = null }) {
   const { user, userProfile, signOut } = useAuth();
   const [muted, setMuted] = useState(() => soundEngine.isMuted());
 
@@ -25,7 +25,18 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-[#343D4B] bg-[#1E232A]/95 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-        <Logo size="sm" />
+        <button
+          type="button"
+          onClick={() => {
+            if (onLogoClick) {
+              soundEngine.playClick();
+              onLogoClick();
+            }
+          }}
+          className="text-left focus:outline-none"
+        >
+          <Logo size="sm" />
+        </button>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
           {/* Streak Pill */}
