@@ -1,7 +1,12 @@
 /**
- * Builds an isolated HTML5 srcDoc string for <iframe sandbox="allow-same-origin">.
+ * Builds an isolated HTML5 srcDoc string for <iframe sandbox="...">.
+ * Executes inline JS only when js is non-empty.
  */
-export function buildSandboxDocument(html = '', css = '') {
+export function buildSandboxDocument(html = '', css = '', js = '') {
+  const safeCss = (css || '').replace(/<\/style/gi, '');
+  const trimmedJs = (js || '').trim();
+  const safeJs = trimmedJs.replace(/<\/script/gi, '<\\/script');
+
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -21,11 +26,22 @@ export function buildSandboxDocument(html = '', css = '') {
         font-family: Inter, system-ui, -apple-system, sans-serif;
         min-height: 100%;
       }
-      ${css}
+      ${safeCss}
     </style>
   </head>
   <body>
     ${html}
+    ${
+      safeJs
+        ? `<script>
+      try {
+        ${safeJs}
+      } catch (err) {
+        console.error('Sandbox JS Error:', err);
+      }
+    </script>`
+        : ''
+    }
   </body>
 </html>`;
 }
@@ -58,7 +74,7 @@ function hasKeyframesRule(doc, name) {
 /**
  * Evaluates declarative validationRules against a rendered iframe's DOM & getComputedStyle().
  */
-export function evaluateSandbox(iframe, validationRules = [], rawCss = '', rawHtml = '') {
+export function evaluateSandbox(iframe, validationRules = [], rawCss = '', rawHtml = '', rawJs = '') {
   const doc = iframe?.contentDocument;
   const win = iframe?.contentWindow;
 
@@ -109,6 +125,101 @@ export function evaluateSandbox(iframe, validationRules = [], rawCss = '', rawHt
           passed,
           actual: passed ? 'Matched in HTML' : 'Not found in HTML',
         };
+      }
+
+      if (rule.type === 'jsRuleText') {
+        const regex = new RegExp(rule.pattern, rule.flags || 'i');
+        const passed = regex.test(rawJs || '');
+        return {
+          id: rule.id,
+          label: rule.label,
+          passed,
+          actual: passed ? 'Matched in JS' : 'Not found in JS',
+        };
+      }
+
+      if (rule.type === 'domText') {
+        const targetEl = doc.querySelector(rule.selector);
+        if (!targetEl) {
+          return {
+            id: rule.id,
+            label: rule.label,
+            passed: false,
+            actual: `Missing element "${rule.selector}"`,
+          };
+        }
+        const actualText = (targetEl.textContent || '').trim();
+        let passed = false;
+        if (rule.expected !== undefined) passed = actualText === rule.expected;
+        else if (rule.contains !== undefined) passed = actualText.includes(rule.contains);
+        else if (rule.notEmpty) passed = actualText.length > 0;
+        return {
+          id: rule.id,
+          label: rule.label,
+          passed,
+          actual: actualText ? `"${actualText}"` : 'empty',
+        };
+      }
+
+      if (rule.type === 'domAction') {
+        const triggerEl = doc.querySelector(rule.targetSelector);
+        const checkEl = doc.querySelector(rule.checkSelector);
+        if (!triggerEl || !checkEl) {
+          return {
+            id: rule.id,
+            label: rule.label,
+            passed: false,
+            actual: !triggerEl ? `Missing "${rule.targetSelector}"` : `Missing "${rule.checkSelector}"`,
+          };
+        }
+
+        if (rule.action === 'click') {
+          if (rule.checkType === 'togglesClass') {
+            const before = checkEl.classList.contains(rule.expectedClass);
+            triggerEl.click();
+            const after = checkEl.classList.contains(rule.expectedClass);
+            if (rule.restore) triggerEl.click();
+            const passed = after !== before;
+            return {
+              id: rule.id,
+              label: rule.label,
+              passed,
+              actual: passed ? `Toggled .${rule.expectedClass}` : `Class .${rule.expectedClass} unchanged`,
+            };
+          }
+
+          if (rule.checkType === 'incremented') {
+            const beforeNum = parseFloat((checkEl.textContent || '').trim()) || 0;
+            triggerEl.click();
+            const afterNum = parseFloat((checkEl.textContent || '').trim()) || 0;
+            const passed = afterNum > beforeNum;
+            return {
+              id: rule.id,
+              label: rule.label,
+              passed,
+              actual: passed ? `${beforeNum} → ${afterNum}` : `Stayed at ${afterNum}`,
+            };
+          }
+        }
+
+        if (rule.action === 'input') {
+          const prevVal = triggerEl.value;
+          const prevText = checkEl.textContent;
+          triggerEl.value = rule.inputValue ?? '';
+          triggerEl.dispatchEvent(new win.Event('input', { bubbles: true }));
+          const actualText = (checkEl.textContent || '').trim();
+          const passed = actualText === rule.expectedText;
+          if (rule.restore) {
+            triggerEl.value = prevVal;
+            checkEl.textContent = prevText;
+          }
+          return {
+            id: rule.id,
+            label: rule.label,
+            passed,
+            actual: actualText ? `"${actualText}"` : 'empty',
+          };
+        }
       }
 
       if (rule.type === 'keyframes') {

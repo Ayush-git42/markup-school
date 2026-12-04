@@ -7,9 +7,18 @@ import soundEngine from '../utils/soundEngine';
 /**
  * 1-click "Try It Yourself »" split-screen live HTML/CSS sandbox modal.
  */
-export default function TryItModal({ isOpen, onClose, title, initialHtml, initialCss }) {
+export default function TryItModal({
+  isOpen,
+  onClose,
+  title,
+  initialHtml,
+  initialCss,
+  initialJs = '',
+}) {
   const [html, setHtml] = useState(initialHtml || '');
   const [css, setCss] = useState(initialCss || '');
+  const [js, setJs] = useState(initialJs || '');
+  const hasJs = Boolean(initialJs && initialJs.trim().length > 0);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -24,6 +33,7 @@ export default function TryItModal({ isOpen, onClose, title, initialHtml, initia
     soundEngine.playClick();
     setHtml(initialHtml || '');
     setCss(initialCss || '');
+    setJs(initialJs || '');
   };
 
   return (
@@ -94,10 +104,24 @@ export default function TryItModal({ isOpen, onClose, title, initialHtml, initia
                     value={css}
                     onChange={(e) => setCss(e.target.value)}
                     spellCheck={false}
-                    rows={6}
+                    rows={hasJs ? 4 : 6}
                     className="code-editor w-full p-3 rounded-xl bg-[#1E232A] border border-[#343D4B] text-xs text-slate-100 focus:outline-none focus:border-[#14B8A6]"
                   />
                 </div>
+                {hasJs && (
+                  <div>
+                    <label className="block text-[11px] font-mono uppercase text-amber-300 mb-1">
+                      JavaScript Editor
+                    </label>
+                    <textarea
+                      value={js}
+                      onChange={(e) => setJs(e.target.value)}
+                      spellCheck={false}
+                      rows={5}
+                      className="code-editor w-full p-3 rounded-xl bg-[#1E232A] border border-[#343D4B] text-xs text-amber-100 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col space-y-2">
@@ -107,6 +131,8 @@ export default function TryItModal({ isOpen, onClose, title, initialHtml, initia
                 <SandboxFrame
                   html={html}
                   css={css}
+                  js={js}
+                  enableJs={hasJs}
                   title="Try It Yourself Output"
                   heightClass="h-80 lg:h-full min-h-[260px]"
                 />

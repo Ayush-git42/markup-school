@@ -2,6 +2,7 @@ import { html5Chapters1to3 } from './tracks/html5Chapters1to3.js';
 import { html5Chapters4to6 } from './tracks/html5Chapters4to6.js';
 import { css3Chapters1to3 } from './tracks/css3Chapters1to3.js';
 import { css3Chapters4to6 } from './tracks/css3Chapters4to6.js';
+import { jsChapters } from './jsLessons.js';
 import { ALL_CHALLENGES } from './curriculum.js';
 
 const curriculumMap = new Map(ALL_CHALLENGES.map((c) => [c.id, c]));
@@ -21,6 +22,7 @@ function hydrateLessons(chapters) {
 
 const html5Chapters = hydrateLessons([...html5Chapters1to3, ...html5Chapters4to6]);
 const css3Chapters = hydrateLessons([...css3Chapters1to3, ...css3Chapters4to6]);
+const hydratedJsChapters = hydrateLessons(jsChapters);
 
 export const TRACKS = [
   {
@@ -48,13 +50,13 @@ export const TRACKS = [
   {
     id: 'javascript',
     title: 'JavaScript',
-    subtitle: 'DOM manipulation, events, async APIs & interactive logic challenges.',
-    badge: 'UPCOMING',
+    subtitle: 'DOM selection, text updates, classList toggles, click events & live input validation.',
+    badge: 'EARLY ACCESS • 5 LABS',
     accent: '#FBBF24',
-    unitLabel: 'Concepts',
-    locked: true,
-    chapters: [],
-    lessons: [],
+    unitLabel: 'Starter Labs',
+    locked: false,
+    chapters: hydratedJsChapters,
+    lessons: hydratedJsChapters.flatMap((c) => c.lessons),
   },
 ];
 

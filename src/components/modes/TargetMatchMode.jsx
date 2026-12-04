@@ -27,10 +27,14 @@ function applySliderToCss(cssText, slider, numericValue) {
 }
 
 export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onSnapshotChange }) {
+  const isJsChallenge = Boolean(
+    challenge.language === 'JavaScript' || challenge.starterJs !== undefined
+  );
   const [html, setHtml] = useState(challenge.starterHtml);
   const [css, setCss] = useState(challenge.starterCss);
+  const [js, setJs] = useState(challenge.starterJs || '');
   const [activeTab, setActiveTab] = useState(
-    challenge.language === 'HTML5' ? 'html' : 'css'
+    isJsChallenge ? 'js' : challenge.language === 'HTML5' ? 'html' : 'css'
   );
   const [sliderValues, setSliderValues] = useState(() => {
     const initial = {};
@@ -48,7 +52,7 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onS
 
   const handleEvaluate = (report) => {
     setEvalReport(report);
-    onSnapshotChange?.({ evalReport: report, html, css });
+    onSnapshotChange?.({ evalReport: report, html, css, js });
   };
 
   const handleSliderChange = (slider, rawVal) => {
@@ -61,6 +65,7 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onS
     soundEngine.playClick();
     setHtml(challenge.starterHtml);
     setCss(challenge.starterCss);
+    setJs(challenge.starterJs || '');
     const resetSliders = {};
     (challenge.sliders || []).forEach((s) => {
       resetSliders[s.id] = s.defaultValue;
@@ -102,6 +107,7 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onS
           <SandboxFrame
             html={challenge.targetHtml}
             css={challenge.targetCss}
+            js={challenge.targetJs || ''}
             title="Target Preview"
             heightClass="h-52"
           />
@@ -119,6 +125,8 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onS
           <SandboxFrame
             html={html}
             css={css}
+            js={js}
+            enableJs={isJsChallenge}
             validationRules={challenge.validationRules}
             onEvaluate={handleEvaluate}
             title="Student Live Sandbox"
@@ -192,6 +200,22 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onS
               >
                 styles.css
               </button>
+              {isJsChallenge && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setActiveTab('js');
+                  }}
+                  className={`px-3 py-1 rounded-lg text-xs font-mono font-semibold transition-colors ${
+                    activeTab === 'js'
+                      ? 'bg-amber-400 text-[#0f172a]'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  script.js
+                </button>
+              )}
             </div>
             <button
               type="button"
@@ -204,10 +228,12 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onS
           </div>
 
           <textarea
-            value={activeTab === 'html' ? html : css}
-            onChange={(e) =>
-              activeTab === 'html' ? setHtml(e.target.value) : setCss(e.target.value)
-            }
+            value={activeTab === 'html' ? html : activeTab === 'css' ? css : js}
+            onChange={(e) => {
+              if (activeTab === 'html') setHtml(e.target.value);
+              else if (activeTab === 'css') setCss(e.target.value);
+              else setJs(e.target.value);
+            }}
             spellCheck={false}
             rows={10}
             className="code-editor w-full p-4 bg-[#1E232A] text-slate-100 text-xs sm:text-sm leading-relaxed focus:outline-none resize-y"

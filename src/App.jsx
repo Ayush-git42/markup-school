@@ -17,6 +17,7 @@ import { ALL_ARENA_CHALLENGES, getLessonById } from './data/tracks';
 function parseRouteFromPath(pathname) {
   if (pathname === '/track/html5') return { view: 'track', trackId: 'html5' };
   if (pathname === '/track/css3') return { view: 'track', trackId: 'css3' };
+  if (pathname === '/track/javascript') return { view: 'track', trackId: 'javascript' };
   if (pathname === '/arcade/visualizers') {
     return { view: 'arcade', section: 'visualizers', game: 'flexbox' };
   }

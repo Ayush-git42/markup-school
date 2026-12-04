@@ -346,6 +346,11 @@ export default function LessonView({
                       <code>{activePreset.css}</code>
                     </pre>
                   )}
+                  {activePreset?.js && (
+                    <pre className="text-xs font-mono text-amber-300 overflow-x-auto leading-relaxed pt-2 border-t border-[#343D4B]">
+                      <code>{activePreset.js}</code>
+                    </pre>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -355,6 +360,7 @@ export default function LessonView({
                   <SandboxFrame
                     html={activePreset?.html || ''}
                     css={activePreset?.css || ''}
+                    js={activePreset?.js || ''}
                     title={`${lesson.tagOrProperty} Playground`}
                     heightClass="h-44"
                   />
@@ -413,6 +419,7 @@ export default function LessonView({
                             title: `${lesson.tagOrProperty} — ${ex.title}`,
                             html: ex.html,
                             css: ex.css || '',
+                            js: ex.js || '',
                           });
                         }}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FF6B2B] hover:bg-[#ff7d45] text-white font-bold text-xs shadow-orangeGlow transition-all"
@@ -443,6 +450,16 @@ export default function LessonView({
                       </div>
                     ) : null}
                   </div>
+                  {ex.js ? (
+                    <div className="rounded-xl bg-[#1E232A] border border-[#343D4B] p-3.5">
+                      <p className="text-[10px] font-mono uppercase text-amber-300 mb-1.5">
+                        JavaScript
+                      </p>
+                      <pre className="text-xs font-mono text-amber-200 overflow-x-auto leading-relaxed">
+                        <code>{ex.js}</code>
+                      </pre>
+                    </div>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -588,6 +605,7 @@ export default function LessonView({
         title={tryItPayload?.title || lesson.tagOrProperty}
         initialHtml={tryItPayload?.html || ''}
         initialCss={tryItPayload?.css || ''}
+        initialJs={tryItPayload?.js || ''}
       />
     </motion.main>
   );

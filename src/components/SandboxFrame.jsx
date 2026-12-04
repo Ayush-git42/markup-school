@@ -2,23 +2,26 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { buildSandboxDocument, evaluateSandbox } from '../utils/sandboxEvaluator';
 
 /**
- * Isolated <iframe> sandbox that renders HTML + CSS safely without scripts
+ * Isolated <iframe> sandbox that renders HTML + CSS (and optional JS)
  * and inspects DOM + getComputedStyle() after layout paints.
  */
 export default function SandboxFrame({
   html = '',
   css = '',
+  js = '',
+  enableJs = false,
   validationRules = [],
   onEvaluate = null,
   title = 'Markup School Sandbox',
   heightClass = 'h-56',
 }) {
   const iframeRef = useRef(null);
-  const srcDoc = useMemo(() => buildSandboxDocument(html, css), [html, css]);
+  const hasJs = Boolean(enableJs || (js && js.trim().length > 0));
+  const srcDoc = useMemo(() => buildSandboxDocument(html, css, js), [html, css, js]);
 
   const runEvaluation = () => {
     if (!onEvaluate || !iframeRef.current) return;
-    const report = evaluateSandbox(iframeRef.current, validationRules, css, html);
+    const report = evaluateSandbox(iframeRef.current, validationRules, css, html, js);
     onEvaluate(report);
   };
 
@@ -36,7 +39,7 @@ export default function SandboxFrame({
         ref={iframeRef}
         title={title}
         srcDoc={srcDoc}
-        sandbox="allow-same-origin"
+        sandbox={hasJs ? 'allow-scripts allow-same-origin' : 'allow-same-origin'}
         onLoad={() => {
           requestAnimationFrame(runEvaluation);
         }}
