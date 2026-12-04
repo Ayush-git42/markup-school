@@ -83,7 +83,7 @@ export default function App() {
   const completedSet = new Set(userProfile?.completedChallenges || []);
 
   return (
-    <div className="relative min-h-screen bg-arcade-grid text-slate-100">
+    <div className="relative min-h-screen bg-arcade-grid text-slate-100 overflow-x-hidden">
       <AnimatedBackdrop />
 
       <Navbar
