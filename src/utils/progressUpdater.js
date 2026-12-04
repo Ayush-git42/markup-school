@@ -73,7 +73,8 @@ export async function recordChallengeSolve({
     const prevLevel = data.level ?? 1;
     const prevStreak = data.streak ?? 0;
     const completed = Array.isArray(data.completedChallenges) ? data.completedChallenges : [];
-    const isFirstSolve = !completed.includes(challenge.id);
+    const isCustom = Boolean(challenge.isCustom);
+    const isFirstSolve = isCustom ? true : !completed.includes(challenge.id);
 
     const multiplier = getComboMultiplier(comboCount);
     const baseXp = isFirstSolve ? challenge.xpReward || 100 : 25;
@@ -87,28 +88,29 @@ export async function recordChallengeSolve({
 
     const prevProperty = data.propertyMastery?.[challenge.property] || {};
 
-    tx.set(
-      userRef,
-      {
-        xp: newXp,
-        level: newLevel,
-        streak: newStreak,
-        lastActiveDate: today,
-        completedChallenges: arrayUnion(challenge.id),
-        propertyMastery: {
-          ...(data.propertyMastery || {}),
-          [challenge.property]: {
-            status: 'mastered',
-            masteryScore: 100,
-            attempts: (prevProperty.attempts ?? 0) + 1,
-            lastMode: challenge.mode,
-            lastSolvedAt: today,
-          },
+    const updatePayload = {
+      xp: newXp,
+      level: newLevel,
+      streak: newStreak,
+      lastActiveDate: today,
+      propertyMastery: {
+        ...(data.propertyMastery || {}),
+        [challenge.property]: {
+          status: 'mastered',
+          masteryScore: 100,
+          attempts: (prevProperty.attempts ?? 0) + 1,
+          lastMode: challenge.mode,
+          lastSolvedAt: today,
         },
-        updatedAt: serverTimestamp(),
       },
-      { merge: true }
-    );
+      updatedAt: serverTimestamp(),
+    };
+
+    if (!isCustom) {
+      updatePayload.completedChallenges = arrayUnion(challenge.id);
+    }
+
+    tx.set(userRef, updatePayload, { merge: true });
 
     return {
       earnedXp,

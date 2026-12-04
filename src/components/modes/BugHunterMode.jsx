@@ -3,7 +3,7 @@ import { Bug, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import SandboxFrame from '../SandboxFrame';
 import soundEngine from '../../utils/soundEngine';
 
-export default function BugHunterMode({ challenge, onSolve, onFailAttempt }) {
+export default function BugHunterMode({ challenge, onSolve, onFailAttempt, onSnapshotChange }) {
   const [html, setHtml] = useState(challenge.starterHtml);
   const [css, setCss] = useState(challenge.starterCss);
   const [activeTab, setActiveTab] = useState(
@@ -15,6 +15,11 @@ export default function BugHunterMode({ challenge, onSolve, onFailAttempt }) {
     totalCount: challenge.validationRules.length,
     results: [],
   });
+
+  const handleEvaluate = (report) => {
+    setEvalReport(report);
+    onSnapshotChange?.({ evalReport: report, html, css });
+  };
 
   const handleReset = () => {
     soundEngine.playClick();
@@ -63,7 +68,7 @@ export default function BugHunterMode({ challenge, onSolve, onFailAttempt }) {
             html={html}
             css={css}
             validationRules={challenge.validationRules}
-            onEvaluate={setEvalReport}
+            onEvaluate={handleEvaluate}
             title="Bug Hunter Sandbox"
             heightClass="h-52"
           />

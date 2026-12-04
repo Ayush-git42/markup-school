@@ -3,7 +3,7 @@ import { CheckCircle2, Eye, Plus, RotateCcw, Trash2, XCircle } from 'lucide-reac
 import SandboxFrame from '../SandboxFrame';
 import soundEngine from '../../utils/soundEngine';
 
-export default function ReverseGuessMode({ challenge, onSolve, onFailAttempt }) {
+export default function ReverseGuessMode({ challenge, onSolve, onFailAttempt, onSnapshotChange }) {
   const rg = challenge.reverseGuess || {
     targetSelector: '*',
     targetRuleHint: 'Inspect the target behavior and assemble the matching CSS declarations.',
@@ -96,7 +96,14 @@ export default function ReverseGuessMode({ challenge, onSolve, onFailAttempt }) 
             html={challenge.starterHtml}
             css={assembledCss}
             validationRules={challenge.validationRules}
-            onEvaluate={setEvalReport}
+            onEvaluate={(report) => {
+              setEvalReport(report);
+              onSnapshotChange?.({
+                evalReport: report,
+                html: challenge.starterHtml,
+                css: assembledCss,
+              });
+            }}
             title="Reverse Guess Student"
             heightClass="h-52"
           />

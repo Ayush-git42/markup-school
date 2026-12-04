@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Bot,
   CheckCircle2,
   Flame,
   Sparkles,
@@ -16,6 +17,7 @@ import TargetMatchMode from './modes/TargetMatchMode';
 import BugHunterMode from './modes/BugHunterMode';
 import SpeedRecallMode from './modes/SpeedRecallMode';
 import ReverseGuessMode from './modes/ReverseGuessMode';
+import AiCoachDrawer from './AiCoachDrawer';
 import { useAuth } from '../context/AuthContext';
 import { getNextChallenge } from '../data/curriculum';
 import { getComboMultiplier, recordChallengeSolve } from '../utils/progressUpdater';
@@ -39,14 +41,22 @@ export default function ChallengeArena({
   const { user, userProfile } = useAuth();
   const [stage, setStage] = useState('concept'); // 'concept' | 'practice'
   const [showConceptDrawer, setShowConceptDrawer] = useState(false);
+  const [coachOpen, setCoachOpen] = useState(false);
+  const [coachHighlight, setCoachHighlight] = useState(false);
+  const [coachAutoSignal, setCoachAutoSignal] = useState(0);
+  const [sandboxSnapshot, setSandboxSnapshot] = useState({
+    html: challenge.starterHtml,
+    css: challenge.starterCss,
+    evalReport: null,
+  });
   const [floatingXp, setFloatingXp] = useState(null);
   const [solveResult, setSolveResult] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
-  const nextChallenge = getNextChallenge(challenge.id);
+  const nextChallenge = challenge.isCustom ? null : getNextChallenge(challenge.id);
   const alreadyCompleted = Boolean(
-    userProfile?.completedChallenges?.includes(challenge.id)
+    !challenge.isCustom && userProfile?.completedChallenges?.includes(challenge.id)
   );
   const activeMultiplier = getComboMultiplier(comboCount);
 
@@ -67,6 +77,7 @@ export default function ChallengeArena({
     if (saving) return;
     setSaving(true);
     setSaveError('');
+    setCoachHighlight(false);
 
     const nextCombo = comboCount + 1;
     onIncrementCombo();
@@ -101,8 +112,22 @@ export default function ChallengeArena({
     }
   };
 
-  const handleFailAttempt = () => {
+  const handleFailAttempt = (evalReport, html, css) => {
     onResetCombo();
+    setSandboxSnapshot({ evalReport, html, css });
+    setCoachHighlight(true);
+  };
+
+  const handleOpenCoach = () => {
+    soundEngine.playClick();
+    setCoachHighlight(false);
+    setCoachOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setCoachAutoSignal((s) => s + 1);
+      }
+      return next;
+    });
   };
 
   const renderModeEngine = () => {
@@ -111,6 +136,7 @@ export default function ChallengeArena({
       challenge,
       onSolve: handleSolve,
       onFailAttempt: handleFailAttempt,
+      onSnapshotChange: setSandboxSnapshot,
     };
 
     switch (challenge.mode) {
@@ -184,7 +210,7 @@ export default function ChallengeArena({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Combo Multiplier Badge */}
           <div
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-mono font-bold ${
@@ -198,17 +224,34 @@ export default function ChallengeArena({
           </div>
 
           {stage === 'practice' && (
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setShowConceptDrawer((prev) => !prev);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono text-[#14B8A6] hover:border-[#14B8A6]/60 transition-colors"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>{showConceptDrawer ? 'Hide Concept' : 'Micro-Concept'}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleOpenCoach}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-mono font-semibold transition-all ${
+                  coachHighlight
+                    ? 'bg-[#FF6B2B] border-[#FF6B2B] text-white shadow-orangeGlow animate-pulse'
+                    : coachOpen
+                      ? 'bg-[#FF6B2B]/20 border-[#FF6B2B] text-[#FF6B2B]'
+                      : 'bg-[#262D37] border-[#FF6B2B]/50 text-[#FF6B2B] hover:bg-[#FF6B2B]/15'
+                }`}
+              >
+                <Bot className="w-3.5 h-3.5" />
+                <span>Why Did My CSS Break?</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setShowConceptDrawer((prev) => !prev);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono text-[#14B8A6] hover:border-[#14B8A6]/60 transition-colors"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>{showConceptDrawer ? 'Hide Concept' : 'Micro-Concept'}</span>
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -238,6 +281,14 @@ export default function ChallengeArena({
             transition={{ duration: 0.2 }}
             className="space-y-5"
           >
+            <AiCoachDrawer
+              isOpen={coachOpen}
+              onClose={() => setCoachOpen(false)}
+              challenge={challenge}
+              snapshot={sandboxSnapshot}
+              autoRequestSignal={coachAutoSignal}
+            />
+
             {showConceptDrawer && (
               <MicroConceptCard challenge={challenge} compact={false} />
             )}
@@ -297,6 +348,8 @@ export default function ChallengeArena({
                         setSolveResult(null);
                         setStage('concept');
                         setShowConceptDrawer(false);
+                        setCoachOpen(false);
+                        setCoachHighlight(false);
                         onSelectChallenge(nextChallenge);
                       }}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF6B2B] hover:bg-[#ff7d45] text-white text-xs font-semibold shadow-orangeGlow"

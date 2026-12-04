@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, ChevronRight, Crown, Flame, Play } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Crown, Play, Sparkles } from 'lucide-react';
 import { MODULES } from '../data/curriculum';
 import soundEngine from '../utils/soundEngine';
 
@@ -10,7 +10,11 @@ const MODE_BADGES = {
   'reverse-guess': 'Reverse Guess',
 };
 
-export default function CurriculumTree({ completedChallenges = [], onSelectChallenge }) {
+export default function CurriculumTree({
+  completedChallenges = [],
+  onSelectChallenge,
+  onOpenCustomDrill = null,
+}) {
   const [languageFilter, setLanguageFilter] = useState('ALL');
   const completedSet = new Set(completedChallenges);
 
@@ -30,25 +34,41 @@ export default function CurriculumTree({ completedChallenges = [], onSelectChall
           </p>
         </div>
 
-        {/* Language Filter Pills */}
-        <div className="inline-flex p-1 rounded-xl bg-[#262D37] border border-[#343D4B]">
-          {['ALL', 'HTML5', 'CSS3'].map((lang) => (
+        <div className="flex flex-wrap items-center gap-2.5">
+          {onOpenCustomDrill && (
             <button
-              key={lang}
               type="button"
               onClick={() => {
                 soundEngine.playClick();
-                setLanguageFilter(lang);
+                onOpenCustomDrill();
               }}
-              className={`px-3 py-1 rounded-lg text-xs font-mono font-semibold transition-all ${
-                languageFilter === lang
-                  ? 'bg-[#FF6B2B] text-white'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#14B8A6]/15 border border-[#14B8A6]/40 text-xs font-mono font-semibold text-[#14B8A6] hover:bg-[#14B8A6]/25 transition-colors"
             >
-              {lang === 'ALL' ? 'All (8 Modules)' : lang}
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Custom AI Drill</span>
             </button>
-          ))}
+          )}
+
+          {/* Language Filter Pills */}
+          <div className="inline-flex p-1 rounded-xl bg-[#262D37] border border-[#343D4B]">
+            {['ALL', 'HTML5', 'CSS3'].map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setLanguageFilter(lang);
+                }}
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-semibold transition-all ${
+                  languageFilter === lang
+                    ? 'bg-[#FF6B2B] text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {lang === 'ALL' ? 'All (8 Modules)' : lang}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

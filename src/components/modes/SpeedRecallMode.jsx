@@ -12,7 +12,7 @@ function applySlots(template, selections) {
   return result;
 }
 
-export default function SpeedRecallMode({ challenge, onSolve, onFailAttempt }) {
+export default function SpeedRecallMode({ challenge, onSolve, onFailAttempt, onSnapshotChange }) {
   const config = challenge.speedRecall || {
     timeLimitSec: 30,
     templateHtml: challenge.starterHtml,
@@ -136,7 +136,10 @@ export default function SpeedRecallMode({ challenge, onSolve, onFailAttempt }) {
               html={compiledHtml}
               css={compiledCss}
               validationRules={challenge.validationRules}
-              onEvaluate={setEvalReport}
+              onEvaluate={(report) => {
+                setEvalReport(report);
+                onSnapshotChange?.({ evalReport: report, html: compiledHtml, css: compiledCss });
+              }}
               title="Speed Recall Widget"
               heightClass="h-48"
             />

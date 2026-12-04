@@ -26,7 +26,7 @@ function applySliderToCss(cssText, slider, numericValue) {
   return cssText.replace(blockRegex, `$1${updatedBody}$3`);
 }
 
-export default function TargetMatchMode({ challenge, onSolve, onFailAttempt }) {
+export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onSnapshotChange }) {
   const [html, setHtml] = useState(challenge.starterHtml);
   const [css, setCss] = useState(challenge.starterCss);
   const [activeTab, setActiveTab] = useState(
@@ -45,6 +45,11 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt }) {
     totalCount: challenge.validationRules.length,
     results: [],
   });
+
+  const handleEvaluate = (report) => {
+    setEvalReport(report);
+    onSnapshotChange?.({ evalReport: report, html, css });
+  };
 
   const handleSliderChange = (slider, rawVal) => {
     const num = Number(rawVal);
@@ -104,7 +109,7 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt }) {
             html={html}
             css={css}
             validationRules={challenge.validationRules}
-            onEvaluate={setEvalReport}
+            onEvaluate={handleEvaluate}
             title="Student Live Sandbox"
             heightClass="h-52"
           />
