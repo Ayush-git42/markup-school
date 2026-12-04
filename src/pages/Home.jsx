@@ -19,7 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import CustomDrillModal from '../components/CustomDrillModal';
-import DomLayerSculpture from '../components/DomLayerSculpture';
+import CursorTrackingBot from '../components/CursorTrackingBot';
 import { useAuth } from '../context/AuthContext';
 import { ALL_ARENA_CHALLENGES, ALL_TRACK_LESSONS, TRACKS } from '../data/tracks';
 import soundEngine from '../utils/soundEngine';
@@ -175,9 +175,9 @@ export default function Home({ onOpenTrack, onSelectLesson, onLaunchChallenge })
         </div>
 
         <div className="lg:col-span-5 flex flex-col items-center justify-center">
-          <DomLayerSculpture />
-          <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-            Hover to Explode DOM &amp; CSS Layers
+          <CursorTrackingBot />
+          <span className="mt-1 text-[10px] font-mono uppercase tracking-widest text-slate-400">
+            Markup Bot · Move Cursor or Click
           </span>
         </div>
       </motion.section>
