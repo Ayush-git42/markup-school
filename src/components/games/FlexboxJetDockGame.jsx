@@ -223,6 +223,17 @@ export default function FlexboxJetDockGame({ completedIds = [], onLevelComplete 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [srcDoc]);
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleVerifyAndClaim();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   const handleVerifyAndClaim = async () => {
     if (!dockStatus.allDocked || savingXp) {
       soundEngine.playError();

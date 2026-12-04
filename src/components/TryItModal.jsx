@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Code2, RotateCcw, X } from 'lucide-react';
 import SandboxFrame from './SandboxFrame';
@@ -10,6 +10,15 @@ import soundEngine from '../utils/soundEngine';
 export default function TryItModal({ isOpen, onClose, title, initialHtml, initialCss }) {
   const [html, setHtml] = useState(initialHtml || '');
   const [css, setCss] = useState(initialCss || '');
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   const handleReset = () => {
     soundEngine.playClick();

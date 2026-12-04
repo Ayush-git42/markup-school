@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bug, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import SandboxFrame from '../SandboxFrame';
 import soundEngine from '../../utils/soundEngine';
@@ -35,6 +35,17 @@ export default function BugHunterMode({ challenge, onSolve, onFailAttempt, onSna
       onFailAttempt?.(evalReport, html, css);
     }
   };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleCheck();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
     <div className="space-y-5">

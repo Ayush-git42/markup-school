@@ -262,6 +262,17 @@ export default function GridRoverGame({ completedIds = [], onLevelComplete }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [srcDoc]);
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleClaim();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   const handleClaim = async () => {
     if (!status.allSolved || savingXp) {
       soundEngine.playError();

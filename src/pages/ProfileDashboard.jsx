@@ -2,19 +2,23 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
+  Award,
   CheckCircle2,
   Edit3,
+  Eye,
   Flame,
   Grid3X3,
+  Lock,
   Save,
   Trophy,
   User,
   Zap,
 } from 'lucide-react';
 import MasteryHeatmap from '../components/MasteryHeatmap';
+import MasteryCertificateModal from '../components/MasteryCertificateModal';
 import RankPrism3D from '../components/RankPrism3D';
 import { useAuth } from '../context/AuthContext';
-import { ALL_TRACK_LESSONS } from '../data/tracks';
+import { ALL_TRACK_LESSONS, TRACKS } from '../data/tracks';
 import { getLevelProgress } from '../utils/progressUpdater';
 import soundEngine from '../utils/soundEngine';
 
@@ -29,6 +33,12 @@ export default function ProfileDashboard({ onBackHome, onSelectLesson }) {
   const [nickname, setNickname] = useState(initialName);
   const [savingName, setSavingName] = useState(false);
   const [nameFeedback, setNameFeedback] = useState({ type: '', text: '' });
+  const [activeCert, setActiveCert] = useState(null);
+
+  const unlockedTracks = useMemo(
+    () => TRACKS.filter((t) => !t.locked),
+    []
+  );
 
   const xp = userProfile?.xp ?? 0;
   const streak = userProfile?.streak ?? 0;
@@ -228,6 +238,109 @@ export default function ProfileDashboard({ onBackHome, onSelectLesson }) {
         </div>
       </section>
 
+      {/* Track Mastery Certificates */}
+      <section className="rounded-2xl bg-[#262D37] border border-[#343D4B] p-5 shadow-arcade space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Award className="w-4 h-4 text-[#FF6B2B]" />
+            <h2 className="text-sm font-bold text-white">
+              Verifiable Track Mastery Certificates
+            </h2>
+          </div>
+          <span className="text-[11px] font-mono text-slate-400">
+            Reaches 100% per track to unlock Verification ID &amp; downloadable credential
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {unlockedTracks.map((track) => {
+            const total = track.lessons.length;
+            const done = track.lessons.filter((l) => completedSet.has(l.id)).length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            const unlocked = total > 0 && done >= total;
+
+            return (
+              <div
+                key={track.id}
+                className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
+                  unlocked
+                    ? 'bg-[#14B8A6]/10 border-[#14B8A6]/60'
+                    : 'bg-[#1E232A] border-[#343D4B]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span
+                      className="text-[10px] font-mono font-bold uppercase"
+                      style={{ color: track.accent }}
+                    >
+                      {track.badge}
+                    </span>
+                    <h3 className="text-base font-extrabold text-white mt-0.5">
+                      {track.title} Track Certificate
+                    </h3>
+                    <p className="text-xs font-mono text-slate-400 mt-1">
+                      {done} / {total} modules completed ({pct}%)
+                    </p>
+                  </div>
+
+                  {unlocked ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#14B8A6] text-[#0f172a] text-[10px] font-mono font-extrabold">
+                      <CheckCircle2 className="w-3 h-3" />
+                      UNLOCKED
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#262D37] border border-[#343D4B] text-amber-300 text-[10px] font-mono">
+                      <Lock className="w-3 h-3" />
+                      IN PROGRESS
+                    </span>
+                  )}
+                </div>
+
+                <div className="h-2 rounded-full bg-[#262D37] border border-[#343D4B] overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{ width: `${pct}%`, backgroundColor: track.accent }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveCert({
+                        track,
+                        done,
+                        total,
+                        samplePreview: !unlocked,
+                      });
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+                      unlocked
+                        ? 'bg-[#14B8A6] hover:bg-[#0d9488] text-[#0f172a]'
+                        : 'bg-[#262D37] border border-[#343D4B] hover:border-[#FF6B2B] text-slate-200'
+                    }`}
+                  >
+                    {unlocked ? (
+                      <>
+                        <Award className="w-3.5 h-3.5" />
+                        <span>View &amp; Download Certificate</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-3.5 h-3.5 text-[#FF6B2B]" />
+                        <span>Preview Sample Certificate</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Skill Mastery Heatmap (moved here out of Home) */}
       <MasteryHeatmap
         completedChallenges={userProfile?.completedChallenges || []}
@@ -263,6 +376,16 @@ export default function ProfileDashboard({ onBackHome, onSelectLesson }) {
           </div>
         )}
       </section>
+      <MasteryCertificateModal
+        isOpen={Boolean(activeCert)}
+        onClose={() => setActiveCert(null)}
+        track={activeCert?.track}
+        learnerName={userProfile?.displayName || initialName || 'Developer'}
+        uid={user?.uid}
+        completedCount={activeCert?.done ?? 0}
+        totalCount={activeCert?.total ?? 0}
+        samplePreview={activeCert?.samplePreview ?? false}
+      />
     </motion.main>
   );
 }

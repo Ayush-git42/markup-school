@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, RotateCcw, Sliders, XCircle } from 'lucide-react';
 import SandboxFrame from '../SandboxFrame';
 import soundEngine from '../../utils/soundEngine';
@@ -76,6 +76,17 @@ export default function TargetMatchMode({ challenge, onSolve, onFailAttempt, onS
       onFailAttempt?.(evalReport, html, css);
     }
   };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleVerifySubmit();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
     <div className="space-y-5">

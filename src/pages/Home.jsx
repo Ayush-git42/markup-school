@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -80,6 +80,15 @@ export default function Home({
   const [notifyJs, setNotifyJs] = useState(false);
   const [activeHubCategory, setActiveHubCategory] = useState(null);
   const [customDrillOpen, setCustomDrillOpen] = useState(false);
+
+  useEffect(() => {
+    if (!activeHubCategory) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setActiveHubCategory(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeHubCategory]);
 
   const nickname =
     userProfile?.displayName ||

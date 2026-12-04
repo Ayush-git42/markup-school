@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { Flame, Gamepad2, Home, LayoutDashboard, LogOut, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
+import {
+  Flame,
+  FolderGit2,
+  Gamepad2,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Trophy,
+  Users,
+  Volume2,
+  VolumeX,
+  Zap,
+} from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 import soundEngine from '../utils/soundEngine';
@@ -8,6 +20,8 @@ export default function Navbar({
   currentView = 'home',
   onGoHome = null,
   onGoArcade = null,
+  onGoProjects = null,
+  onGoLeaderboard = null,
   onGoProfile = null,
 }) {
   const { user, userProfile, signOut } = useAuth();
@@ -77,7 +91,37 @@ export default function Navbar({
               }`}
             >
               <Gamepad2 className="w-3.5 h-3.5 text-[#FF6B2B]" />
-              <span>Arcade Games</span>
+              <span>Arcade</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onGoProjects?.();
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                currentView === 'projects'
+                  ? 'bg-[#262D37] text-white border border-[#14B8A6]/60'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <FolderGit2 className="w-3.5 h-3.5 text-[#14B8A6]" />
+              <span>Projects</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onGoLeaderboard?.();
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                currentView === 'leaderboard'
+                  ? 'bg-[#262D37] text-white border border-amber-400/60'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5 text-amber-300" />
+              <span>Leaderboard</span>
             </button>
             <button
               type="button"
@@ -92,13 +136,13 @@ export default function Navbar({
               }`}
             >
               <LayoutDashboard className="w-3.5 h-3.5 text-[#14B8A6]" />
-              <span>My Dashboard</span>
+              <span>Dashboard</span>
             </button>
           </nav>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Mobile Arcade shortcut */}
+          {/* Mobile quick links */}
           <button
             type="button"
             onClick={() => {
@@ -114,6 +158,38 @@ export default function Navbar({
             aria-label="Open Arcade Games"
           >
             <Gamepad2 className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onGoProjects?.();
+            }}
+            className={`md:hidden p-2 rounded-xl border transition-colors ${
+              currentView === 'projects'
+                ? 'bg-[#14B8A6]/15 border-[#14B8A6] text-[#14B8A6]'
+                : 'bg-[#262D37] border-[#343D4B] text-slate-300'
+            }`}
+            title="Open Capstone Projects"
+            aria-label="Open Capstone Projects"
+          >
+            <FolderGit2 className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onGoLeaderboard?.();
+            }}
+            className={`md:hidden p-2 rounded-xl border transition-colors ${
+              currentView === 'leaderboard'
+                ? 'bg-amber-400/15 border-amber-400 text-amber-300'
+                : 'bg-[#262D37] border-[#343D4B] text-slate-300'
+            }`}
+            title="Open Peer Leaderboard"
+            aria-label="Open Peer Leaderboard"
+          >
+            <Users className="w-4 h-4" />
           </button>
           {/* Streak Pill */}
           <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#262D37] border border-[#343D4B] text-xs font-mono">

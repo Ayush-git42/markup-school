@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, Loader2, Sparkles, Wand2, X } from 'lucide-react';
 import { generateCustomDrill, isGeminiConfigured } from '../services/geminiCoach';
@@ -17,6 +17,15 @@ export default function CustomDrillModal({ isOpen, onClose, onLaunchDrill }) {
   const [topic, setTopic] = useState('');
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   const handleGenerate = async (e) => {
     e?.preventDefault?.();

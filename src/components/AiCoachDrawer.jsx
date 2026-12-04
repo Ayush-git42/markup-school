@@ -52,6 +52,15 @@ export default function AiCoachDrawer({
     setError('');
   }, [challenge?.id]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const failingCount = (snapshot?.evalReport?.results || []).filter((r) => !r.passed).length;
 
   return (

@@ -9,6 +9,8 @@ import LessonView from './pages/LessonView';
 import ProfileDashboard from './pages/ProfileDashboard';
 import LandingAuth from './pages/LandingAuth';
 import ArcadeGames from './pages/ArcadeGames';
+import CapstoneProjects from './pages/CapstoneProjects';
+import Leaderboard from './pages/Leaderboard';
 import { useAuth } from './context/AuthContext';
 import { ALL_ARENA_CHALLENGES, getLessonById } from './data/tracks';
 
@@ -21,6 +23,8 @@ function parseRouteFromPath(pathname) {
   if (pathname === '/arcade') {
     return { view: 'arcade', section: 'games', game: 'flexbox' };
   }
+  if (pathname === '/projects') return { view: 'projects' };
+  if (pathname === '/leaderboard') return { view: 'leaderboard' };
   if (pathname === '/profile') return { view: 'profile' };
   if (pathname.startsWith('/lesson/')) {
     const lessonId = pathname.replace('/lesson/', '');
@@ -94,6 +98,14 @@ export default function App() {
             { view: 'arcade', section, game },
             section === 'visualizers' ? '/arcade/visualizers' : '/arcade'
           );
+        }}
+        onGoProjects={() => {
+          setReturnLesson(null);
+          navigate({ view: 'projects' }, '/projects');
+        }}
+        onGoLeaderboard={() => {
+          setReturnLesson(null);
+          navigate({ view: 'leaderboard' }, '/leaderboard');
         }}
         onGoProfile={() => {
           setReturnLesson(null);
@@ -225,6 +237,30 @@ export default function App() {
               initialGame={route.game || 'flexbox'}
               onBackHome={() => navigate({ view: 'home' }, '/')}
             />
+          </motion.div>
+        )}
+
+        {route.view === 'projects' && (
+          <motion.div
+            key="view-projects"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            <CapstoneProjects onBackHome={() => navigate({ view: 'home' }, '/')} />
+          </motion.div>
+        )}
+
+        {route.view === 'leaderboard' && (
+          <motion.div
+            key="view-leaderboard"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          >
+            <Leaderboard onBackHome={() => navigate({ view: 'home' }, '/')} />
           </motion.div>
         )}
 
