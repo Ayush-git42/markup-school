@@ -12,6 +12,15 @@ export default defineConfig({
           motion: ['framer-motion'],
           genai: ['@google/genai'],
           icons: ['lucide-react'],
+          'data-html5': [
+            './src/data/tracks/html5Chapters1to3.js',
+            './src/data/tracks/html5Chapters4to6.js',
+          ],
+          'data-css3': [
+            './src/data/tracks/css3Chapters1to3.js',
+            './src/data/tracks/css3Chapters4to6.js',
+          ],
+          'data-curriculum': ['./src/data/curriculum.js'],
         },
       },
     },
