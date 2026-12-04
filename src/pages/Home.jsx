@@ -17,6 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 import CustomDrillModal from '../components/CustomDrillModal';
+import WebDevOrbitalCube from '../components/WebDevOrbitalCube';
 import { useAuth } from '../context/AuthContext';
 import { ALL_ARENA_CHALLENGES, TRACKS } from '../data/tracks';
 import soundEngine from '../utils/soundEngine';
@@ -92,25 +93,31 @@ export default function Home({ onOpenTrack, onLaunchChallenge }) {
 
   return (
     <main className="relative z-10 max-w-6xl mx-auto px-6 py-9 space-y-10">
-      {/* Personalized Animated Greeting */}
+      {/* Personalized Animated Greeting + Compact 3D Orbital Cube */}
       <motion.section
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="space-y-2"
+        className="rounded-2xl bg-[#262D37]/75 border border-[#343D4B] p-6 sm:p-7 shadow-arcade flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden"
       >
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#262D37] border border-[#343D4B] text-[11px] font-mono text-[#14B8A6]">
-          <Sparkles className="w-3.5 h-3.5 text-[#FF6B2B]" />
-          <span>GUIDED INTERACTIVE CURRICULUM</span>
+        <div className="space-y-2.5 text-center md:text-left">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1E232A] border border-[#343D4B] text-[11px] font-mono text-[#14B8A6]">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF6B2B]" />
+            <span>GUIDED INTERACTIVE CURRICULUM</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Welcome back, <span className="text-[#FF6B2B]">{nickname}</span>!
+          </h1>
+          <p className="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
+            Learn tag-by-tag with visual animated explainers, test examples in 1 click, and lock
+            in muscle memory inside the live sandbox.
+          </p>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-          Welcome back, <span className="text-[#FF6B2B]">{nickname}</span>!
-        </h1>
-        <p className="text-sm sm:text-base text-slate-300 max-w-2xl">
-          Learn tag-by-tag with visual animated explainers, test examples in 1 click, and lock in
-          muscle memory inside the live sandbox.
-        </p>
+        <div className="shrink-0">
+          <WebDevOrbitalCube size="sm" />
+        </div>
       </motion.section>
 
       {/* Section 1: Choose Your Language Track */}

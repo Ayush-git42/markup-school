@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Code2,
   Flame,
   KeyRound,
   Layers,
@@ -13,7 +12,9 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react';
+import AnimatedBackdrop from '../components/AnimatedBackdrop';
 import Logo from '../components/Logo';
+import WebDevOrbitalCube from '../components/WebDevOrbitalCube';
 import { useAuth } from '../context/AuthContext';
 import soundEngine from '../utils/soundEngine';
 
@@ -141,9 +142,11 @@ export default function LandingAuth() {
   };
 
   return (
-    <div className="min-h-screen bg-arcade-grid text-slate-100 flex flex-col">
+    <div className="relative min-h-screen bg-arcade-grid text-slate-100 flex flex-col overflow-x-hidden">
+      <AnimatedBackdrop />
+
       {/* Top Bar */}
-      <header className="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <Logo size="md" />
         <button
           type="button"
@@ -166,72 +169,56 @@ export default function LandingAuth() {
       </header>
 
       {/* Main Split Hero + Auth Card */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-6 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-6 py-4 lg:py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Hero Column */}
         <motion.section
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="lg:col-span-7 space-y-6"
+          className="lg:col-span-7 space-y-5"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#262D37] border border-[#343D4B] text-xs font-mono text-[#14B8A6]">
-            <Flame className="w-3.5 h-3.5 text-[#FF6B2B]" />
-            <span>8 MODULES · 48 SANDBOX-VERIFIED CHALLENGES</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
-            Master HTML5 &amp; CSS3 by{' '}
-            <span className="text-[#FF6B2B]">Fixing Real Layouts</span>, Not Memorizing MCQs.
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Train your layout intuition inside a Dark Slate Arcade Studio. Inspect computed styles
-            in real time, hunt silent CSS bugs, race 30-second attribute drills, and unlock AI
-            diagnostics when you get stuck.
-          </p>
-
-          {/* Mini Monospace Arcade Preview Card */}
-          <div className="rounded-2xl bg-[#262D37] border border-[#343D4B] p-4 shadow-arcade">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#343D4B]">
-              <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-                <Code2 className="w-4 h-4 text-[#FF6B2B]" />
-                <span>silent-bug-preview.css</span>
+          <div className="flex flex-col sm:flex-row items-center gap-5">
+            <div className="flex-1 space-y-3.5 text-center sm:text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#262D37] border border-[#343D4B] text-[11px] font-mono text-[#14B8A6]">
+                <Flame className="w-3.5 h-3.5 text-[#FF6B2B]" />
+                <span>HTML5 · CSS3 · LIVE SANDBOX ARCADE</span>
               </div>
-              <span className="px-2 py-0.5 rounded bg-[#14B8A6]/15 text-[#14B8A6] text-[11px] font-mono">
-                getComputedStyle() verified
+
+              <h1 className="text-3xl sm:text-4xl xl:text-[42px] font-extrabold tracking-tight text-white leading-[1.12]">
+                Master HTML5 &amp; CSS3 by{' '}
+                <span className="text-[#FF6B2B]">Building Real Layouts</span>, Not Memorizing MCQs.
+              </h1>
+
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Learn tag-by-tag with visual animated explainers, inspect live computed styles,
+                hunt silent CSS bugs, and unlock Gemini AI diagnostics.
+              </p>
+            </div>
+
+            {/* 3D Rotating Web-Dev Orbital Cube Centerpiece */}
+            <div className="shrink-0 flex flex-col items-center">
+              <WebDevOrbitalCube size="lg" />
+              <span className="mt-1 text-[10px] font-mono uppercase tracking-widest text-slate-400">
+                Hover to Tilt &amp; Boost
               </span>
             </div>
-            <pre className="text-xs sm:text-sm font-mono leading-relaxed overflow-x-auto text-slate-200">
-              <code>
-                <span className="text-slate-400">/* Why is z-index ignored here? */</span>
-                {'\n'}
-                <span className="text-[#FF6B2B]">.badge</span> {'{\n'}
-                {'  '}
-                <span className="text-[#14B8A6]">position</span>: relative;{' '}
-                <span className="text-slate-400">/* required for stacking */</span>
-                {'\n'}
-                {'  '}
-                <span className="text-[#14B8A6]">z-index</span>: 10;{'\n'}
-                {'}'}
-              </code>
-            </pre>
           </div>
 
-          {/* Feature Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+          {/* Compact Feature Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {FEATURE_HIGHLIGHTS.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="rounded-xl bg-[#262D37]/90 border border-[#343D4B] p-4 flex items-start gap-3"
+                  className="rounded-xl bg-[#262D37]/90 border border-[#343D4B] p-3.5 flex items-start gap-3"
                 >
                   <div className={`p-2 rounded-lg border shrink-0 ${item.bg}`}>
                     <Icon className={`w-4 h-4 ${item.accent}`} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-semibold text-white">{item.title}</h2>
-                    <p className="text-xs text-slate-400 mt-1 leading-relaxed">{item.desc}</p>
+                    <h2 className="text-xs sm:text-sm font-semibold text-white">{item.title}</h2>
+                    <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">{item.desc}</p>
                   </div>
                 </div>
               );
@@ -246,9 +233,9 @@ export default function LandingAuth() {
           transition={{ duration: 0.45, delay: 0.08 }}
           className="lg:col-span-5"
         >
-          <div className="rounded-2xl bg-[#262D37] border border-[#343D4B] p-6 sm:p-7 shadow-arcade">
+          <div className="rounded-2xl bg-[#262D37]/95 backdrop-blur-md border border-[#343D4B] p-5 sm:p-6 shadow-arcade">
             {!isFirebaseConfigured && (
-              <div className="mb-5 rounded-xl border border-[#FF6B2B]/40 bg-[#FF6B2B]/10 p-3.5 text-xs text-orange-200 leading-relaxed">
+              <div className="mb-4 rounded-xl border border-[#FF6B2B]/40 bg-[#FF6B2B]/10 p-3 text-xs text-orange-200 leading-relaxed">
                 <strong className="font-semibold text-[#FF6B2B] block mb-1">
                   Firebase Setup Required
                 </strong>
@@ -260,7 +247,7 @@ export default function LandingAuth() {
 
             {/* Mode Tabs */}
             {mode !== 'reset' ? (
-              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#1E232A] border border-[#343D4B] mb-6">
+              <div className="grid grid-cols-2 p-1 rounded-xl bg-[#1E232A] border border-[#343D4B] mb-4">
                 <button
                   type="button"
                   onClick={() => switchMode('signin')}
@@ -285,7 +272,7 @@ export default function LandingAuth() {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-lg font-bold text-white">Reset Password</h2>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -320,7 +307,7 @@ export default function LandingAuth() {
                   <span>Continue with Google</span>
                 </button>
 
-                <div className="relative my-5">
+                <div className="relative my-4">
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-[#343D4B]" />
                   </div>
@@ -357,7 +344,7 @@ export default function LandingAuth() {
             </AnimatePresence>
 
             {/* Email / Password Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3">
               {mode === 'signup' && (
                 <div>
                   <label className="block text-xs font-medium text-slate-300 mb-1.5">
@@ -438,7 +425,7 @@ export default function LandingAuth() {
               </button>
             </form>
 
-            <p className="mt-5 text-[11px] text-center text-slate-400 font-mono">
+            <p className="mt-4 text-[11px] text-center text-slate-400 font-mono">
               Fresh accounts start at <span className="text-white">0 XP</span> ·{' '}
               <span className="text-[#14B8A6]">Level 1</span> ·{' '}
               <span className="text-[#FF6B2B]">0-day streak</span>
